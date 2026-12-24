@@ -22,7 +22,7 @@ export const STICKERS: Spec[] = [
     { id: 'nerd', label: 'Easily nerd-sniped', x: 0, y: -40, w: 3, rot: -.08, peel: [-35, .08], anchored: true },
     { id: 'book', label: 'Crossbook', x: .9, y: 4.75, w: 4.9, rot: .05, peel: [22, .075], goes: 'crossbook' },
     { id: 'onion', label: 'Toralizer', x: -7.95, y: 3, w: 4, rot: -.1, peel: [118, .06], goes: 'toralizer' },
-    { id: 'car', label: 'Racing car, box box', x: -7.7, y: -.7, w: 3.5, rot: .5, peel: [30, .06] },
+    { id: 'car', label: 'Racing car, box box', x: 6, y: 5.3, w: 3.5, rot: .5, peel: [30, .06] },
     { id: 'can', label: 'Dented drink can', x: -4.2, y: 5.2, w: 1.7, rot: -1.75, peel: [80, .06] },
     { id: 'scarf', label: 'Red and white matchday scarf', x: 12.3, y: 5.1, w: 3.8, rot: -.08, peel: [-20, .05] },
     { id: 'cmd', label: 'Avengers Command', x: 12.5, y: 1.2, w: 3.9, rot: -.12, peel: [60, .07], goes: 'avengers-command' },
@@ -30,6 +30,7 @@ export const STICKERS: Spec[] = [
     { id: 'roles', label: 'Open to new roles', x: 3.45, y: -3.6, w: 4.2, rot: .045, peel: [20, .07], goes: 'contact' },
     { id: 'uring', label: 'uring-policy', x: 10.2, y: -6.1, w: 6.6, rot: -.07, peel: [50, .098], goes: 'uring' },
     { id: 'yld', label: 'yld-analysis', x: 3.8, y: -7.75, w: 6.6, rot: .06, peel: [52, .1], goes: 'yld' },
+    { id: 'drift', label: 'DriftSafe', x: -7.6, y: -1.45, w: 3.4, rot: .1, peel: [40, .06], goes: 'driftsafe' },
     { id: 'name', label: 'Gopalkrishna JS', x: 0, y: 0, w: 10.8, rot: 0, peel: [196, .028] },
 ];
 
@@ -43,5 +44,5 @@ export const MARGIN = .06;
     and simply lie there already. The last one is the way to get in touch. */
 export const LANDING = {
     wide: ['uring', 'yld', 'name', 'sky', 'book', 'can', 'roles'],
-    phone: ['name', 'sky', 'cmd', 'onion', 'book', 'can', 'scarf', 'roles'],
+    phone: ['name', 'sky', 'cmd', 'onion', 'book', 'drift', 'can', 'scarf', 'roles'],
 };

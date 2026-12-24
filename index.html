@@ -63,6 +63,7 @@
                     <span class="stk stk--cmd" data-id="cmd" style="--r:6.9deg;aspect-ratio:680/715"><img src="/src/img/still/cmd.webp" width="680" height="715" alt="" loading="lazy"></span>
                     <span class="stk stk--onion" data-id="onion" style="--r:5.7deg;aspect-ratio:680/722"><img src="/src/img/still/onion.webp" width="680" height="722" alt="" loading="lazy"></span>
                     <span class="stk stk--car" data-id="car" style="--r:-28deg;aspect-ratio:680/416"><img src="/src/img/still/car.webp" width="680" height="416" alt="" loading="lazy"></span>
+                    <span class="stk stk--drift" data-id="drift" style="--r:-5.7deg;aspect-ratio:680/653"><img src="/src/img/still/drift.webp" width="680" height="653" alt="" loading="lazy"></span>
                     <span class="stk stk--can" data-id="can" style="--r:100deg;aspect-ratio:680/1166"><img src="/src/img/still/can.webp" width="680" height="1166" alt="" loading="lazy"></span>
                     <span class="stk stk--roles" data-id="roles" style="--r:-2.6deg;aspect-ratio:680/279"><img src="/src/img/still/roles.webp" width="680" height="279" alt="" loading="lazy"></span>
                 </div>
@@ -103,6 +104,22 @@
                         prototype, tested in a VM. <span class="soon">repo opening soon</span></p>
                 </div>
             </div>
+            <div class="sheet proof">
+                <h3>Results from real runs</h3>
+                <figure class="proof__wide">
+                    <a href="/proof/uring-surface.webp" target="_blank" rel="noopener"><img src="/proof/uring-surface.webp" width="1840" height="580" alt="Chart of 65 io_uring operations for six applications. Refused: fio 63, PostgreSQL 63, plocate 64, tokio-echo 62, echo_server 62, ucp 61." loading="lazy"></a>
+                    <figcaption>What each app keeps. Every grey square is an operation the kernel now refuses.</figcaption>
+                </figure>
+                <figure class="">
+                    <a href="/proof/uring-profile.webp" target="_blank" rel="noopener"><img src="/proof/uring-profile.webp" width="1488" height="480" alt="Terminal: profiling the file copier ucp records 160 reads, 160 writes, 2 openat and 1 fsync." loading="lazy"></a>
+                    <figcaption>First it watches. This file copier needs only four operations.</figcaption>
+                </figure>
+                <figure class="">
+                    <a href="/proof/uring-blocked.webp" target="_blank" rel="noopener"><img src="/proof/uring-blocked.webp" width="1400" height="360" alt="Terminal: echo_server, run under the policy of ucp, stops with accept: Permission denied." loading="lazy"></a>
+                    <figcaption>Then it enforces. A different program under the same policy gets “Permission denied”.</figcaption>
+                </figure>
+                <p class="proof__note">From Linux 7.3.9 in a virtual machine. Select a picture to see it full size.</p>
+            </div>
         </section>
 
         <section class="stop work work--flip" data-stop="yld" id="yld" aria-labelledby="h-yld">
@@ -111,7 +128,7 @@
                     <div class="spot">
                         <span class="stk stk--yld" data-id="yld" style="--r:-3.4deg;aspect-ratio:1000/1000"><img src="/src/img/still/yld.webp" width="1000" height="1000" alt="" loading="lazy"></span>
                     </div>
-                    <figcaption>False colour, the way a satellite sees gardens. Drawn in code, not a real scene.</figcaption>
+                    <figcaption>False colour, the way a satellite sees gardens. Drawn in code. The real scene is further down.</figcaption>
                 </figure>
                 <div class="say">
                     <h2 id="h-yld">yld-analysis</h2>
@@ -130,6 +147,22 @@
                     <p><a href="https://github.com/Kr1szz/yld-analysis">Read the code on GitHub</a></p>
                 </div>
             </div>
+            <div class="sheet proof proof--maps">
+                <h3>Real maps and results</h3>
+                <figure class="">
+                    <a href="/proof/yld-satellite.webp" target="_blank" rel="noopener"><img src="/proof/yld-satellite.webp" width="900" height="983" alt="False colour satellite image of Sringeri taluk: vegetation in reds, with the taluk boundary in black." loading="lazy"></a>
+                    <figcaption>Sringeri in false colour, January to April 2026. Healthy plants reflect near-infrared, shown here as red.</figcaption>
+                </figure>
+                <figure class="">
+                    <a href="/proof/yld-monitor.webp" target="_blank" rel="noopener"><img src="/proof/yld-monitor.webp" width="1800" height="1408" alt="Map of arecanut in Sringeri taluk, November 2026, coloured healthy, stressed, suspected decline and persistent decline, with 20 circled gardens." loading="lazy"></a>
+                    <figcaption>The monthly map, November 2026. The circles are the 20 gardens to visit first.</figcaption>
+                </figure>
+                <figure class="proof__wide">
+                    <a href="/proof/yld-decline.webp" target="_blank" rel="noopener"><img src="/proof/yld-decline.webp" width="1800" height="840" alt="Line chart, December 2020 to November 2026: persistent decline as a share of arecanut rises in all four taluks, ending at Koppa 4.1%, Tirthahalli 4.1%, Sringeri 3.8% and Sulya 3.6%." loading="lazy"></a>
+                    <figcaption>Persistent decline as a share of mapped arecanut, in all four taluks.</figcaption>
+                </figure>
+                <p class="proof__note">A satellite proxy, not field-verified disease. Contains modified Copernicus Sentinel data. Select a picture to see it full size.</p>
+            </div>
         </section>
 
         <section class="stop rest" data-stop="rest" id="rest" aria-labelledby="h-rest">
@@ -137,6 +170,15 @@
             <div class="sheet">
                 <h2 id="h-rest">The rest of the lid</h2>
                 <ul class="entries">
+                    <li class="entry entry--lead" id="driftsafe">
+                        <img src="/src/img/still/drift.webp" width="680" height="653" alt="" loading="lazy">
+                        <div>
+                            <h3><a href="https://github.com/Kr1szz/driftsafe">DriftSafe</a></h3>
+                            <p>Encrypted records you can edit offline, even while the form and the permissions change underneath you. Say a nurse edits an old form offline while the clinic splits that field and restricts half of it. On reconnecting, DriftSafe translates the edit, encrypts each half for the right people and shows any real conflict. The server only stores ciphertext.</p>
+                            <p>In 10 simulated clinics with 600 edits, a plain last-write-wins store silently lost 187. DriftSafe lost none. 161 tests, including random runs checked against a second, simpler implementation. A research prototype, not security audited.</p>
+                            <p class="stack">TypeScript, React, Node.js, SQLite. December 2026.</p>
+                        </div>
+                    </li>
                     <li class="entry" id="skypulse">
                         <img src="/src/img/still/sky.webp" width="680" height="680" alt="" loading="lazy">
                         <div>

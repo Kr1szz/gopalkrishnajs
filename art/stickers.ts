@@ -322,6 +322,34 @@ car:{w:1240,h:640,border:28,draw(c){
   // pit board
   c.save();c.translate(640,540);c.rotate(-.035);rr(c,-360,-84,720,168,22,INK);rr(c,-340,-64,680,128,10,MARI);c.fillStyle=INK;c.textAlign='center';c.textBaseline='middle';font(c,900,'expanded',112);c.fillText('box, box',0,4);c.restore();
 }},
+/* ---- DriftSafe: three copies of one form drifting apart, the sensitive field locked on each ---- */
+drift:{w:1400,h:1330,border:32,draw(c){
+  c.lineJoin=c.lineCap='round';
+  const sheet=(x:number,y:number,rot:number,paper:string,front:boolean)=>{
+    c.save();c.translate(x,y);c.rotate(rot);
+    rr(c,-352,-452,704,904,30,INK);rr(c,-330,-430,660,860,14,paper);
+    c.save();rr(c,-330,-430,660,860,14);c.clip();c.fillStyle='#1f7f73';c.fillRect(-330,-430,660,96);c.restore();
+    for(let i=0;i<9;i++)circ(c,-272+i*68,-382,13,INK);
+    c.strokeStyle='rgba(23,22,59,.35)';c.lineWidth=9;for(const q of[-262,-178]){c.beginPath();c.moveTo(-270,q+34);c.lineTo(270,q+34);c.stroke()}
+    if(front){
+      // the edit, in pen
+      c.strokeStyle='#3355c8';c.lineWidth=17;
+      for(const[q,n]of[[-262,8],[-178,5]]){c.beginPath();for(let i=0;i<=n*12;i++){const t=i/12;c.lineTo(-250+t*60+Math.sin(t*TAU)*13,q+Math.cos(t*TAU)*(17+7*Math.sin(t*2.3)))}c.stroke()}
+      // the restricted half: scrambled, then locked
+      rr(c,-282,-78,564,330,18,INK);c.save();rr(c,-266,-62,532,298,8);c.clip();c.fillStyle=MINT;c.fillRect(-266,-62,532,298);
+      const R=rng(11);c.fillStyle='#1f7f73';for(let j=0;j<7;j++)for(let i=0;i<13;i++)if(R()>.42)c.fillRect(-266+i*42,-62+j*43,34,35);c.restore();
+      c.strokeStyle=INK;c.lineWidth=66;c.beginPath();c.arc(0,46,70,Math.PI,0);c.stroke();c.strokeStyle='#e9edf4';c.lineWidth=34;c.stroke();
+      rr(c,-134,40,268,206,36,INK);rr(c,-114,60,228,166,20,RED);
+      circ(c,0,126,29,INK);c.fillStyle=INK;c.beginPath();c.moveTo(-13,130);c.lineTo(13,130);c.lineTo(21,192);c.lineTo(-21,192);c.fill();
+    }
+    c.restore();
+  };
+  sheet(1010,560,.24,PINK,false);sheet(752,508,.05,PAPER,false);sheet(470,560,-.15,'#ffe27a',true);
+  // plate
+  c.save();c.translate(700,1070);c.rotate(-.04);rr(c,-590,-120,1180,240,26,INK);rr(c,-568,-98,1136,196,12,MARI);
+  c.fillStyle=INK;c.textAlign='center';c.textBaseline='middle';font(c,900,'expanded',172);c.fillText('DriftSafe',0,10);c.restore();
+  c.save();c.translate(712,1224);c.rotate(-.04);rr(c,-420,-56,840,112,16,INK);c.fillStyle=PAPER;c.textAlign='center';c.textBaseline='middle';font(c,800,'semi-expanded',54);c.fillText('edit now, sync later',0,4);c.restore();
+}},
 /* ---- bumper strip ---- */
 roles:{w:1330,h:360,border:0,draw(c){
   rr(c,20,20,1290,320,26,PAPER);c.save();rr(c,20,20,1290,320,26);c.clip();

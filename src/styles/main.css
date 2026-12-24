@@ -80,7 +80,7 @@ h2 { font-weight: 700; font-size: clamp(42px, 5vw, 76px); line-height: .98; lett
 .stk--sky { --x: 71vw; --y: 29vh; --w: 23vw }
 .stk--roles { --x: 43vw; --y: 72vh; --w: 28vw }
 .stk--car { --x: 74vw; --y: 72vh; --w: 19vw }
-.stage .stk--cmd, .stage .stk--onion, .stage .stk--can { display: none }
+.stage .stk--cmd, .stage .stk--onion, .stage .stk--drift, .stage .stk--can { display: none }
 .hero .say { position: absolute; left: var(--pad); bottom: 5.5vh; width: min(500px, 36vw) }
 .hint { font-size: 15px }
 .hint__touch, html:not(.movable) .hint { display: none }
@@ -119,6 +119,10 @@ h2 { font-weight: 700; font-size: clamp(42px, 5vw, 76px); line-height: .98; lett
 .entry h3 a { text-underline-offset: .13em }
 .entry img { width: 100%; height: calc(var(--g) * 7); object-fit: contain; rotate: -3deg; scale: 1.2 }
 .entry:nth-of-type(even) img { rotate: 3deg }
+.entry--lead { grid-column: 1 / -1; margin-bottom: var(--g) }
+.entry.entry--lead p { max-width: 76ch }
+.entry--lead p:nth-of-type(2) { margin-top: var(--g) }
+.sheet .soon { line-height: 18px; vertical-align: 3px }
 .entry p { max-width: 42ch }
 .with { font-weight: 700 }
 .stack { color: #45436b; font-size: 15px }
@@ -128,6 +132,18 @@ h2 { font-weight: 700; font-size: clamp(42px, 5vw, 76px); line-height: .98; lett
 dl { display: grid; gap: var(--g) }
 dt { font-weight: 700 }
 dd { margin: 0; color: #45436b }
+
+/* ---- real outputs, on the same paper ---- */
+.proof { display: grid; grid-template-columns: 1fr 1fr; gap: var(--g) calc(var(--g) * 1.5); padding-block: calc(var(--g) * 2) }
+.proof--maps { grid-template-columns: 900fr 1257fr }
+.proof h3, .proof__wide, .proof__note { grid-column: 1 / -1 }
+.sheet.proof h3 { font-size: 34px; line-height: calc(var(--g) * 2) }
+.work .proof figure { width: 100%; margin: 0; order: 0 }
+.proof__wide a { max-width: 1000px }
+.proof a { display: block; background: #fff; padding: 8px; border-radius: 3px; box-shadow: 0 1px 2px rgba(23, 22, 59, .3), 0 6px 16px rgba(23, 22, 59, .16) }
+.proof img { display: block; width: 100%; height: auto }
+.work .proof figcaption { width: auto; max-width: 90ch; margin: 10px 0 0; font-size: 15px; text-wrap: pretty; line-height: 1.45; text-shadow: none }
+.proof__note { color: #45436b; font-size: 14px }
 
 /* ---- off the clock ---- */
 .off { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 5vw; align-items: center; min-height: 92vh; padding: 90px var(--pad) }
@@ -153,7 +169,8 @@ dd { margin: 0; color: #45436b }
     .lid .tapes { position: fixed }
     .lid .tapes.away:not(:focus-within) { translate: 0 -90px }
     .lid .hero { height: 150vh }
-    .lid .work { height: 210vh }
+    .lid .work { padding-bottom: 50vh }
+    .lid .proof { margin-top: 30vh }
     .lid .stop > .pin { position: sticky; top: 0; height: 100svh }
     .lid .work .pin { padding: 70px var(--pad) 24px }
     .lid .rest > .spot { display: block; height: 92vh }
@@ -180,14 +197,15 @@ dd { margin: 0; color: #45436b }
     .hero .pin { height: auto; min-height: 0; padding-top: 72px }
     .stage { position: relative; inset: auto; width: min(100%, 560px); margin: 0 auto; aspect-ratio: 390 / 548; overflow: visible }
     .stage .spot { display: none }
-    .stage .stk--cmd, .stage .stk--onion, .stage .stk--can { display: block }
+    .stage .stk--cmd, .stage .stk--onion, .stage .stk--drift, .stage .stk--can { display: block }
     .stage .stk--car { display: none }
     .stk--sky { --x: 4%; --y: 1%; --w: 38% }
     .stk--cmd { --x: 59%; --y: .5%; --w: 37% }
     .stk--can { --x: 42.5%; --y: 1.5%; --w: 14% }
     .stk--name { --x: -3.5%; --y: 24.5%; --w: 107% }
-    .stk--onion { --x: 4%; --y: 65%; --w: 33% }
-    .stk--book { --x: 47%; --y: 64.5%; --w: 48% }
+    .stk--onion { --x: 1%; --y: 65%; --w: 30% }
+    .stk--book { --x: 30.5%; --y: 69%; --w: 38% }
+    .stk--drift { --x: 67.5%; --y: 65%; --w: 32% }
     .stk--roles { --x: 7%; --y: 90.5%; --w: 45% }
     .stk--scarf { --x: 60%; --y: 91%; --w: 35% }
     .hero .say { position: static; width: auto; padding: 34px 20px 0 }
@@ -195,6 +213,8 @@ dd { margin: 0; color: #45436b }
     .work figure { width: min(100%, 430px); margin: 0 auto }
     .work figcaption { margin-left: 0; width: 100% }
     .work .say { max-width: none; margin-top: 34px }
+    .work .proof { margin-top: 48px; padding-block: calc(var(--g) * 1.5); grid-template-columns: 1fr }
+    .sheet.proof h3 { font-size: 28px }
     .rest { padding-top: 84px }
     .sheet { margin: 0 12px; padding: calc(var(--g) * 2) 24px calc(var(--g) * 3) }
     .sheet h2 { font-size: 40px }
