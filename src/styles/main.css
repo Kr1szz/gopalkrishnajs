@@ -150,12 +150,6 @@ dd { margin: 0; color: #45436b }
 .off .stk--record { width: min(100%, 62vh, 500px); justify-self: center }
 .off .stk--nerd { position: absolute; width: min(15vw, 210px); right: calc(var(--pad) + 1vw); bottom: 5vh }
 .off__text { max-width: 520px; text-shadow: 0 1px 0 rgba(50, 6, 18, .55) }
-.music { margin-top: 28px; padding-top: 22px; border-top: 4px solid var(--marigold); overflow-wrap: anywhere }
-.music[hidden] { display: none }
-.music__state { font-size: 15px }
-.music__track { font-weight: 700; font-size: clamp(22px, 2vw, 30px); line-height: 1.25; margin-top: 4px; padding-block: .1em }
-.music__track, .music__artist { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
-.music__artist { margin-top: 2px; -webkit-line-clamp: 1 }
 
 /* ---- the end ---- */
 .contact { min-height: min(100vh, 56vw); min-height: min(100svh, 56vw); display: grid; grid-template-columns: 1.05fr 1fr; gap: 5vw; align-items: center; padding: 70px var(--pad) }

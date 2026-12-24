@@ -11,8 +11,6 @@ export interface Body {
     /** furthest ink along the peel direction, from extent() */
     ext: number;
     seed: number; z: number;
-    /** angle and radius (share of width) of a part that turns */
-    spin?: [number, number];
     tex: Tex;
     /** not on the lid yet */
     hide?: boolean;
@@ -176,7 +174,6 @@ export class Renderer {
             gl.uniform2f(u.uPd, Math.cos(s.pd), Math.sin(s.pd)); gl.uniform1f(u.uR, .045 * s.w + .05); gl.uniform1f(u.uFold, s.ext - s.p * s.w * 1.6);
             gl.uniform2f(u.uVel, s.vel?.[0] ?? 0, s.vel?.[1] ?? 0); gl.uniform1f(u.uGrow, s.vel ? 1.7 : 1);
             gl.uniform1f(u.uLift, s.lift); gl.uniform1f(u.uZ, s.z); gl.uniform2f(u.uTs, s.tex.w, s.tex.h); gl.uniform1f(u.uSeed, s.seed);
-            gl.uniform2f(u.uSpin, s.spin?.[0] ?? 0, s.spin?.[1] ?? 0);
             // stencil keeps a folded sticker from casting its shadow twice
             gl.disable(gl.DEPTH_TEST); gl.enable(gl.STENCIL_TEST); gl.clear(gl.STENCIL_BUFFER_BIT);
             gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);

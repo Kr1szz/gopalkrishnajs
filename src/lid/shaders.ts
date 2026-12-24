@@ -27,15 +27,13 @@ void main(){
 }`;
 export const FS=COMMON+`in vec2 uv;in vec3 wp;in vec3 nn;in float dep;in float hgt;out vec4 o;
 uniform sampler2D uT;uniform bool uSh;uniform float uSeed;uniform vec3 uEye;uniform vec2 uTs;
-// a round part that turns on its own: angle, radius as a share of the width (0 = none)
-uniform vec2 uSpin;
 // smear while flying in, in texture space
 uniform vec2 uVel;
 void main(){
   float df=abs(dep-uD)/uD,b=log2(1.+max(0.,df-.04)*46.);
   if(uSh){float l=clamp(log2(uTs.x/1024.)+3.+hgt*2.6,0.,7.);float a=textureLod(uT,uv,l).a;a=a*.62/(1.+hgt*1.1);vec2 m=abs(uv-.5);a*=1.-smoothstep(.46,.72,max(m.x,m.y));if(a<.01)discard;o=vec4(vec3(.10,.015,.045)*a,a);return;}
   // gradients are taken before branching: inside a branch they are undefined and drew hairlines at its border
-  vec2 gx=dFdx(uv)*exp2(b),gy=dFdy(uv)*exp2(b);vec4 t;if(dot(uVel,uVel)>0.){t=vec4(0);float l0=max(b,1.5);for(int i=0;i<12;i++)t+=textureLod(uT,uv+uVel*((float(i)+.5)/12.-.5),l0);t/=12.;}else if(b>.6){float l0=b-.7;vec2 k=exp2(b)*.75/uTs;t=.25*(textureLod(uT,uv+k*vec2(.9,.4),l0+.6)+textureLod(uT,uv+k*vec2(-.4,.9),l0+.6)+textureLod(uT,uv+k*vec2(-.9,-.4),l0+.6)+textureLod(uT,uv+k*vec2(.4,-.9),l0+.6));}else{vec2 tv=uv,sd=(uv-.5)*vec2(1.,uTs.y/uTs.x);if(length(sd)<uSpin.y){float sc=cos(uSpin.x),ss=sin(uSpin.x);tv=.5+mat2(sc,ss,-ss,sc)*sd*vec2(1.,uTs.x/uTs.y);}t=textureGrad(uT,tv,gx,gy);}if(t.a<.04)discard;
+  vec2 gx=dFdx(uv)*exp2(b),gy=dFdy(uv)*exp2(b);vec4 t;if(dot(uVel,uVel)>0.){t=vec4(0);float l0=max(b,1.5);for(int i=0;i<12;i++)t+=textureLod(uT,uv+uVel*((float(i)+.5)/12.-.5),l0);t/=12.;}else if(b>.6){float l0=b-.7;vec2 k=exp2(b)*.75/uTs;t=.25*(textureLod(uT,uv+k*vec2(.9,.4),l0+.6)+textureLod(uT,uv+k*vec2(-.4,.9),l0+.6)+textureLod(uT,uv+k*vec2(-.9,-.4),l0+.6)+textureLod(uT,uv+k*vec2(.4,-.9),l0+.6));}else t=textureGrad(uT,uv,gx,gy);if(t.a<.04)discard;
   vec3 c=t.rgb/max(t.a,.001);
   vec3 n=normalize(nn),V=normalize(uEye-wp);
   bool front=gl_FrontFacing;

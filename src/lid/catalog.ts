@@ -42,9 +42,6 @@ export const STICKERS: Spec[] = [
     { id: 'name', label: 'Gopalkrishna JS', x: 0, y: 0, w: 10.8, rot: 0, peel: [196, .028] },
 ];
 
-/** The record's label: radius as a share of the sticker's width, and turns per second. */
-export const SPIN = { id: 'record', radius: 150 / 1140, rps: 33.3 / 60 };
-
 /** Blank border around the sticker in the still images, as a share of its width on each side. */
 export const MARGIN = .06;
 

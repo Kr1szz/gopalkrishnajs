@@ -2,8 +2,8 @@
    camera is solved so that the stop's sticker lands exactly on it. On phones there is no flight:
    the lid scrolls with the page and each sticker lies where its placeholder is. */
 import { describe, go, keys } from '../move';
-import { LANDING, MARGIN, SPIN, STICKERS, type Spec } from './catalog';
-import { extent, F0, hits, nextFrame, project, Renderer, unproject, visible, type Body, type Cam } from './renderer';
+import { LANDING, MARGIN, STICKERS, type Spec } from './catalog';
+import { extent, F0, hits, nextFrame, project, Renderer, unproject, type Body, type Cam } from './renderer';
 import { stickerBitmap, wearBitmap } from './textures';
 
 interface Sticker extends Body {
@@ -63,7 +63,6 @@ export async function scene(canvas: HTMLCanvasElement, onLost: () => void, openi
         const from = spec.peel[1] * (wide.matches ? 1.5 : 2) + (wide.matches ? 0 : .06), slot = document.querySelector<HTMLElement>(`.stk[data-id="${spec.id}"]`), grip = document.createElement('button');
         grip.type = 'button'; grip.className = 'grip'; grip.hidden = true; grip.setAttribute('aria-label', describe(spec.label, spec.goes));
         const s: Sticker = { spec, tex, slot, grip, x: spec.x, y: spec.y, hx: spec.x, hy: spec.y, w: spec.w, rot: spec.rot, pd: spec.peel[0] * Math.PI / 180, rest: spec.peel[1], p: from, tp: from, lift: 0, tl: 0, ext: 0, seed: i * .173, z: 0, moved: false, back: false, fresh: true };
-        if (spec.id === SPIN.id) s.spin = [0, SPIN.radius];
         slot?.parentElement?.append(grip);
         all.push(s);
     }
@@ -71,7 +70,7 @@ export async function scene(canvas: HTMLCanvasElement, onLost: () => void, openi
     const stops: Stop[] = [...document.querySelectorAll<HTMLElement>('.stop')].map(el => ({ el, id: el.dataset.stop!, spot: el.querySelector<HTMLElement>('.spot')!, text: [...el.querySelectorAll<HTMLElement>(':scope > .say, :scope > .pin > .say, :scope > .pin figcaption')] }));
     const rest = stops.find(s => s.id === 'rest')!, tag = all.find(s => s.spec.id === 'tag')!;
     const calmText = [...document.querySelectorAll<HTMLElement>('.say, figcaption, .off__text')];
-    let W = 1, H = 1, dpr = 1, cap = 2, slow = 0, frames = 0, dirty = true, raf = 0, last = 0, alive = true, playing = false;
+    let W = 1, H = 1, dpr = 1, cap = 2, slow = 0, frames = 0, dirty = true, raf = 0, last = 0, alive = true;
     let cam: Cam = { x: 0, y: 0, sx: 0, sy: 0, d: 1, tilt: 0, roll: 0 };
     let show: { t0: number; t: number; flights: Flight[] } | null = null;
     const mouse = { x: .5, y: .5, tx: .5, ty: .5 };
@@ -180,7 +179,6 @@ export async function scene(canvas: HTMLCanvasElement, onLost: () => void, openi
             if (Math.abs(s.tl - s.lift) > .0008) { s.lift += (s.tl - s.lift) * kp; live = true; }
             if (s.back) { s.x += (s.hx - s.x) * k; s.y += (s.hy - s.y) * k; live = true; if (Math.hypot(s.x - s.hx, s.y - s.hy) < .004) { s.x = s.hx; s.y = s.hy; s.back = s.moved = false; s.tl = 0; } }
             if (s.goal) { s.x += (s.goal[0] - s.x) * k; s.y += (s.goal[1] - s.y) * k; live = true; if (Math.hypot(s.x - s.goal[0], s.y - s.goal[1]) < .004) { [s.x, s.y] = s.goal; s.goal = undefined; } }
-            if (s.spin && playing && !document.hidden && visible(cam, W, H, s)) { s.spin[0] += dt * SPIN.rps * Math.PI * 2; live = true; }
         }
         if (live || dirty) {
             dirty = false;
@@ -331,10 +329,10 @@ export async function scene(canvas: HTMLCanvasElement, onLost: () => void, openi
     }
     reset.onclick = () => { all.forEach(back); remember(); reset.hidden = true; };
 
-    // the page can change height under the lid: fonts, images, the music line
+    // the page can change height under the lid: fonts, images
     let settle = 0;
     const sizes = new ResizeObserver(() => { clearTimeout(settle); settle = window.setTimeout(layout, 60); });
-    sizes.observe(document.querySelector('main')!); sizes.observe(document.getElementById('music')!);
+    sizes.observe(document.querySelector('main')!);
 
     const stop = () => {
         if (!alive) return;
@@ -353,5 +351,5 @@ export async function scene(canvas: HTMLCanvasElement, onLost: () => void, openi
     for (const s of all) if ((wide.matches ? LANDING.wide : LANDING.phone).includes(s.spec.id)) { s.p = s.tp = s.rest; s.fresh = false; }
     if (opening()) begin(); else recall(false);
     dirty = true; wake();
-    return { stop, play(p: boolean) { playing = p; dirty = true; wake(); } };
+    return { stop };
 }

@@ -220,7 +220,7 @@ nerd:{w:980,h:900,border:28,draw(c){
   c.fillStyle=RED;c.textAlign='center';c.textBaseline='alphabetic';c.letterSpacing='0px';c.font='400 126px Shrikhand';c.fillText('nerd-sniped',-6,52);c.restore();
   c.save();c.translate(X-190,Y-134);c.rotate(-.09);rr(c,-150,-48,300,96,18,INK);c.fillStyle=MARI;c.textAlign='center';c.textBaseline='middle';font(c,900,'expanded',58);c.fillText('easily',0,3);c.restore();
 }},
-/* ---- a record, with drumsticks behind it. The label is the only part that turns (SPIN in catalog.ts) ---- */
+/* ---- a record, with drumsticks behind it. ---- */
 record:{w:1000,h:1000,border:28,draw(c){
   const X=500,Y=500;c.lineCap='round';
   for(const s of[-1,1]){c.save();c.translate(X,Y);c.rotate(s*.76);

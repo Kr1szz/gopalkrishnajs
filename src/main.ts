@@ -1,11 +1,10 @@
 import { scene } from './lid/scene';
-import { music } from './music';
 import { still } from './still';
 
 /* The opening plays once a session, on a plain visit to the top of the page. index.html decides
    before the first paint and sets .opening, which keeps the page dark until the lid fades up. */
 const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
-let live: Awaited<ReturnType<typeof scene>> | null = null, playing = false;
+let live: Awaited<ReturnType<typeof scene>> | null = null;
 
 function fallBack() {
     live?.stop(); live = null;
@@ -28,7 +27,7 @@ async function start() {
         clearTimeout(patience); early.forEach(e => removeEventListener(e, undark));
         try { sessionStorage.setItem('opened', '1'); } catch { /* it will play again, no harm */ }
         if (calm.matches) { s.stop(); return fallBack(); }
-        live = s; live.play(playing); root.classList.add('gl'); setTimeout(undark, 1000);
+        live = s; root.classList.add('gl'); setTimeout(undark, 1000);
     } catch (e) {
         console.warn('The lid could not start, showing the still page.', e);
         fallBack();
@@ -45,5 +44,3 @@ addEventListener('scroll', () => {
 }, { passive: true });
 
 start();
-const listen = () => music(p => { playing = p; live?.play(p); });
-if (document.readyState === 'complete') listen(); else addEventListener('load', listen, { once: true });

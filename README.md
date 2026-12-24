@@ -30,12 +30,7 @@ npm run art        # redraw the sticker images, needs Chromium and a free port 5
 - `src/main.ts` - starts the lid, or the still page if it can't
 - `src/lid/` - `scene.ts` runs the camera, the opening and dragging; `renderer.ts` and `shaders.ts` draw
 - `src/still.ts` - draggable plain images, used without WebGL or with reduced motion
-- `src/music.ts`, `api/now-playing.ts` - the music line
 - `art/` - draws the stickers and the scratches ahead of time
-
-## Music line
-
-Three sources, first one that answers wins: Spotify directly, ListenBrainz (which can follow a Spotify or Last.fm account; both set up in the Vercel project settings, see `.env.example`), or the hand-picked songs in `src/on-repeat.ts`. With none of them the line stays hidden. `npm run dev` does not run the function; use `vercel dev` for that.
 
 ## Fallbacks
 
