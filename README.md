@@ -1,37 +1,46 @@
 # gopalkrishnajs
 
-Personal portfolio: a paper plane flies over a dithered valley, lands as a card, and the rest of the site follows from there. Scroll drives everything.
+Personal portfolio: a laptop lid covered in stickers, one per project. Scroll and the camera moves across the lid. The stickers peel, and you can drag them.
 
 Live at [gopalkrishnajs.vercel.app](https://gopalkrishnajs.vercel.app).
 
 ## Stack
 
-Vite and vanilla TypeScript, with three.js for the planes, Matter.js for the falling tags, Lenis for smooth scrolling and raw WebGL2 for the valley and hover effects. All content is plain HTML in `index.html`.
+Vite and vanilla TypeScript, raw WebGL2 for the lid, no runtime dependencies. One Vercel function reads the last played track.
 
 ## Commands
 
 ```bash
 npm install
 npm run dev
-npm run build
+npm run build      # type check, then build
 npm run preview
+npm run art        # redraw the sticker images, needs Chromium and a free port 5190
 ```
+
+## Editing
+
+- **Text and links**: `index.html`. Each project is one block, for example `id="toralizer"` or `id="crossbook"`.
+- **Where stickers sit**: `src/lid/catalog.ts` for wide screens, `.stage` in `src/styles/main.css` for phones.
+- **What stickers look like**: `art/stickers.ts`, then `npm run art`. It writes `src/img/` and `public/og.jpg`.
+- **Résumé**: `public/resume/resume.pdf`.
 
 ## Structure
 
-- `index.html` - all the content; edit text and links here
-- `src/scroll.ts` - the scroll timeline every other module reads
-- `src/valley/` - `paint.ts` paints the landscape on Canvas 2D at boot, `shader.ts` turns it into dots and handles time of day
-- `src/planes/` - `fold.ts` folds a sheet into a dart along real creases; `index.ts` runs the flock, the flight and the card twins
-- `src/cards/` - carousel and dock (`deck.ts`), overflow handling, physics tags, peek cards, type-in, email planes and hover brush
-- `src/sound.ts` - synthesised sound effects
-- `src/work.ts`, `src/covers.ts` - the project fly-through and its generated covers
-- `public/` - résumé, favicon, social image
+- `src/main.ts` - starts the lid, or the still page if it can't
+- `src/lid/` - `scene.ts` runs the camera, the opening and dragging; `renderer.ts` and `shaders.ts` draw
+- `src/still.ts` - draggable plain images, used without WebGL or with reduced motion
+- `src/music.ts`, `api/now-playing.ts` - the music line
+- `art/` - draws the stickers and the scratches ahead of time
 
-## Debugging
+## Music line
 
-`?debug=1` with `s` (intro, 0 to 1), `c` (cards passed), `w` (projects passed) or `y` (screens) pins the page at that point, for example `/?debug=1&c=2.3`.
+Spotify scrobbles to Last.fm and the function reads it from there. Set `LASTFM_USER` and `LASTFM_API_KEY` in the Vercel project settings (see `.env.example`). Without them the line stays hidden. `npm run dev` does not run the function; use `vercel dev` for that.
 
 ## Fallbacks
 
-The page stays complete without any of the effects: no JavaScript or `prefers-reduced-motion` gives a normal stacked page, and without WebGL a CSS gradient stands in for the valley.
+Without JavaScript, without WebGL or with `prefers-reduced-motion`, the page is complete and still. The opening plays once per session, and any scroll, key or click ends it.
+
+## Fonts
+
+Helvetica where installed, otherwise TeX Gyre Heros (`src/fonts/`, licence alongside).

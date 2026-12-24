@@ -1,415 +1,249 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<!doctype html>
+<html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gopalkrishna JS — Portfolio</title>
-    <meta name="title" content="Gopalkrishna JS">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gopalkrishna JS, backend and systems developer</title>
     <meta name="description"
-        content="Gopalkrishna JS — MCA student at RV College of Engineering, Bangalore, building backend systems, real-time analytics platforms and AI-powered applications.">
-    <meta name="keywords"
-        content="gopalkrishna js, gopalkrishna, kr1szz, developer, student, rvce, rv college of engineering, bangalore, backend, systems, linux, networking, security">
+        content="Gopalkrishna JS builds backend and systems software in Bangalore: least-privilege io_uring policies for Linux, crop disease risk from satellite images, and more. Open to new roles.">
     <meta name="author" content="Gopalkrishna JS">
-    <meta name="theme-color" content="#fbf6ea">
+    <meta name="theme-color" content="#7d2234">
     <link rel="canonical" href="https://gopalkrishnajs.vercel.app/">
 
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://gopalkrishnajs.vercel.app/">
     <meta property="og:title" content="Gopalkrishna JS">
-    <meta property="og:description"
-        content="Backend and systems developer, MCA student at RV College of Engineering, Bangalore.">
-    <meta property="og:image" content="https://gopalkrishnajs.vercel.app/og.png">
+    <meta property="og:description" content="Backend and systems developer in Bangalore. Every project gets a sticker.">
+    <meta property="og:image" content="https://gopalkrishnajs.vercel.app/og.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-
-    <!-- Twitter -->
+    <meta property="og:image:alt" content="A scratched oxblood laptop lid covered in stickers. The biggest says Gopalkrishna JS.">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Gopalkrishna JS">
-    <meta name="twitter:description"
-        content="Backend and systems developer, MCA student at RV College of Engineering, Bangalore.">
-    <meta name="twitter:image" content="https://gopalkrishnajs.vercel.app/og.png">
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="256x256">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="/src/styles/main.css">
 
-    <!-- Theme and motion init (runs before paint to avoid FOUC) -->
+    <!-- "lid" asks for the WebGL lid. Without it the page below is already complete as still images. -->
     <script>
-        (function () {
-            var root = document.documentElement;
-            var saved = null;
-            try { saved = localStorage.getItem('theme'); } catch (e) { }
-            root.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
-            root.classList.add('js');
-            if (matchMedia('(hover: none), (pointer: coarse)').matches) root.classList.add('touch');
-            try { if (localStorage.getItem('sound') === 'off') root.setAttribute('data-sound', 'off'); } catch (e) { }
-            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('fx');
-        })();
+        if (window.WebGL2RenderingContext && window.createImageBitmap && !matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]flat\b/.test(location.search)) {
+            document.documentElement.classList.add('lid');
+            var opened = true;
+            try { opened = sessionStorage.getItem('opened') } catch (e) { }
+            if (!opened && !location.hash) document.documentElement.classList.add('opening');
+        }
     </script>
 </head>
 
 <body>
-    <!-- Loader -->
-    <div class="loader" id="loader" aria-hidden="true">
-        <div class="loader__ring"></div>
-        <div class="loader__num">0%</div>
-    </div>
+    <a class="skip" href="#uring">Skip to the work</a>
+    <div class="backdrop" aria-hidden="true"></div>
+    <canvas id="lid" aria-hidden="true"></canvas>
 
-    <!-- Liquid glass for the docked menu: bends what is under it (blur alone where this is unsupported) -->
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-        <filter id="glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.01 0.04" numOctaves="2" seed="7" result="n" />
-            <feGaussianBlur in="n" stdDeviation="2" result="soft" />
-            <feDisplacementMap in="SourceGraphic" in2="soft" scale="30" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-    </svg>
+    <nav class="tapes" aria-label="Main">
+        <a class="tape" href="#rest">other work</a>
+        <a class="tape" href="/resume/resume.pdf">resume</a>
+        <a class="tape tape--hot" href="mailto:gopalkrishnajs@proton.me">email me</a>
+    </nav>
 
-    <!-- Valley background, then the planes above it -->
-    <canvas id="valley" aria-hidden="true"></canvas>
-    <canvas id="scene" aria-hidden="true"></canvas>
-    <div class="veil" id="veil" aria-hidden="true"></div>
-
-    <!-- Corner notes: theme and sound -->
-    <div class="corners" id="corners">
-        <span aria-hidden="true">(</span>
-        <button class="corner" type="button" data-corner="theme" aria-label="Toggle dark mode">
-            <span data-when="light">lights off</span><span data-when="dark">lights on</span>
-        </button>
-        <span class="corners__sound" aria-hidden="true">·</span>
-        <button class="corner corners__sound" type="button" data-corner="sound" aria-label="Toggle sound">
-            <span data-when="sound">sound on</span><span data-when="muted">sound off</span>
-        </button>
-        <span aria-hidden="true">)</span>
-    </div>
-
-    <!-- First screen: name in the sky, before the plane flies -->
-    <div class="intro" id="intro">
-        <p class="intro__name" aria-hidden="true">Gopalkrishna JS</p>
-        <p class="intro__line" aria-hidden="true">backend &amp; systems developer · bangalore</p>
-        <a class="intro__hint" href="#about" data-go="1">
-            <span>scroll</span>
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-                <path d="M7 1h2v9h2v2H9v2H7v-2H5v-2h2zM3 8h2v2H3zm8 0h2v2h-2z" />
-            </svg>
-        </a>
-    </div>
-
-    <main class="deck" id="deck">
-        <article class="card card--hero" id="top" data-effect="dither">
-            <ul class="card__tags">
-                <li>Backend</li>
-                <li>Systems</li>
-                <li>Linux</li>
-            </ul>
-            <div class="card__intro">
-                <h1 class="card__title">Gopalkrishna JS</h1>
-                <p class="card__text">MCA student at RV College of Engineering, building backend systems, real-time
-                    analytics platforms and AI-powered applications.</p>
-            </div>
-            <nav class="card__links" aria-label="Jump to">
-                <a href="#work" data-go="work">Work</a>
-                <a href="#contact" data-go="6">Contact</a>
-            </nav>
-        </article>
-
-        <article class="card card--about" id="about" data-effect="dots">
-            <h2 class="card__title">About me</h2>
-            <div class="card__sentence" data-type>
-                <p>hi, i'm <a href="https://github.com/kr1szz" target="_blank" rel="noopener noreferrer"
-                        data-peek="aka" data-note="kr1szz, most places online" data-label="github →">gopalkrishna</a>.
-                    i build things, lately <a href="https://github.com/Kr1szz/global-flight-heatmap" target="_blank"
-                        rel="noopener noreferrer" data-peek="skypulse"
-                        data-note="live flight heatmaps over WebSockets" data-label="source →">skypulse</a>,
-                    <a href="https://github.com/Kr1szz/Veles" target="_blank" rel="noopener noreferrer"
-                        data-peek="veles" data-note="verification risk scoring demo" data-label="source →">veles</a>
-                    and <a href="https://github.com/Kr1szz/toralizer" target="_blank" rel="noopener noreferrer"
-                        data-peek="toralizer" data-note="any TCP tool through Tor, via LD_PRELOAD"
-                        data-label="source →">toralizer</a>. i study at <a href="https://rvce.edu.in" target="_blank"
-                        rel="noopener noreferrer" data-peek="rvce"
-                        data-note="MCA, 2025 – 2027, Bangalore" data-label="college →">rvce</a>, watch motorsports and
-                    movies, and get nerd-sniped easily, so <a href="mailto:gopalkrishnajs@proton.me" data-peek="say hi"
-                        data-note="tell me what fascinated you lately" data-label="email me →">say hi</a>.</p>
-                <p class="card__aside">( open to new roles and collaborations )</p>
-            </div>
-        </article>
-
-        <article class="card card--stack" id="stack" data-effect="ascii">
-            <div class="card__intro">
-                <h2 class="card__title">Stack</h2>
-                <p class="card__text">Interested in Linux systems and performance engineering.</p>
-            </div>
-            <ul class="card__pile" aria-label="Skills">
-                <li>C++</li>
-                <li>Rust</li>
-                <li>Python</li>
-                <li>TypeScript</li>
-                <li>SQL</li>
-                <li>Bash</li>
-                <li>FastAPI</li>
-                <li>Node.js</li>
-                <li>REST APIs</li>
-                <li>PostgreSQL</li>
-                <li>PostGIS</li>
-                <li>Redis</li>
-                <li>Linux</li>
-                <li>AWS</li>
-                <li>Docker</li>
-                <li>Kubernetes</li>
-                <li>Git</li>
-                <li>GNS3</li>
-                <li>NumPy</li>
-                <li>Pandas</li>
-                <li>Matplotlib</li>
-                <li>Unity 3D</li>
-                <li>Figma</li>
-            </ul>
-        </article>
-
-        <article class="card card--experience" id="experience" data-effect="dither">
-            <h2 class="card__title">Experience</h2>
-            <div class="card__entries">
-                <div class="card__entry">
-                    <p class="card__name">COE Intern, AI Research and Business Solutions</p>
-                    <p class="card__meta">Center of Excellence, RVCE–Boston / Aug – Dec 2026</p>
+    <main>
+        <section class="stop hero" data-stop="name" id="top">
+            <div class="pin">
+                <h1 class="unseen">Gopalkrishna JS</h1>
+                <div class="stage">
+                    <div class="spot"></div>
+                    <span class="stk stk--name" data-id="name" style="--r:0deg;aspect-ratio:1280/771"><img src="/src/img/still/name.webp" width="1280" height="771" alt="" fetchpriority="high"></span>
+                    <span class="stk stk--book" data-id="book" style="--r:-2.9deg;aspect-ratio:680/544"><img src="/src/img/still/book.webp" width="680" height="544" alt="" loading="lazy"></span>
+                    <span class="stk stk--scarf" data-id="scarf" style="--r:4.6deg;aspect-ratio:680/443"><img src="/src/img/still/scarf.webp" width="680" height="443" alt="" loading="lazy"></span>
+                    <span class="stk stk--sky" data-id="sky" style="--r:-5.7deg;aspect-ratio:680/680"><img src="/src/img/still/sky.webp" width="680" height="680" alt="" loading="lazy"></span>
+                    <span class="stk stk--cmd" data-id="cmd" style="--r:6.9deg;aspect-ratio:680/715"><img src="/src/img/still/cmd.webp" width="680" height="715" alt="" loading="lazy"></span>
+                    <span class="stk stk--onion" data-id="onion" style="--r:5.7deg;aspect-ratio:680/722"><img src="/src/img/still/onion.webp" width="680" height="722" alt="" loading="lazy"></span>
+                    <span class="stk stk--car" data-id="car" style="--r:-28deg;aspect-ratio:680/416"><img src="/src/img/still/car.webp" width="680" height="416" alt="" loading="lazy"></span>
+                    <span class="stk stk--can" data-id="can" style="--r:100deg;aspect-ratio:680/1166"><img src="/src/img/still/can.webp" width="680" height="1166" alt="" loading="lazy"></span>
+                    <span class="stk stk--roles" data-id="roles" style="--r:-2.6deg;aspect-ratio:680/279"><img src="/src/img/still/roles.webp" width="680" height="279" alt="" loading="lazy"></span>
                 </div>
-                <div class="card__entry">
-                    <p class="card__name">Student Placement Coordinator</p>
-                    <p class="card__meta">RVCE / Apr 2026 – Present</p>
-                </div>
-                <div class="card__entry">
-                    <p class="card__name">Student Coordinator, ICOSICS 2026</p>
-                    <p class="card__meta">IEEE conference on Secure IoT and Cybersecurity / Sep 2026</p>
-                </div>
-                <div class="card__entry">
-                    <p class="card__name">Student Coordinator, IEEE Workshop</p>
-                    <p class="card__meta">Gen AI and Agentic Intelligence / Apr 2026</p>
+                <div class="say">
+                    <p class="big">Backend and systems developer in Bangalore. Every project gets a sticker.</p>
+                    <p>The two big ones are <a href="#uring">uring-policy</a>, which locks down a side door into the
+                        Linux kernel, and <a href="#yld">yld-analysis</a>, which looks for crop disease from space.</p>
+                    <p class="hint"><span class="hint__mouse">The stickers come off. Drag one.</span><span class="hint__touch">The stickers come off. Hold one, then drag.</span></p>
                 </div>
             </div>
-        </article>
+        </section>
 
-        <article class="card card--education" id="education" data-effect="dots">
-            <h2 class="card__title">Education</h2>
-            <div class="card__entries">
-                <div class="card__entry">
-                    <p class="card__name">RV College of Engineering</p>
-                    <p class="card__meta">Master of Computer Applications / 2025 – 2027 (Expected)</p>
-                    <p class="card__meta">CGPA 8.48</p>
-                </div>
-                <div class="card__entry">
-                    <p class="card__name">Sri Bhuvanendra College, Karkala</p>
-                    <p class="card__meta">Bachelor of Computer Applications / 2022 – 2025</p>
-                    <p class="card__meta">CGPA 9.00</p>
+        <section class="stop work" data-stop="uring" id="uring" aria-labelledby="h-uring">
+            <div class="pin">
+                <figure>
+                    <div class="spot">
+                        <span class="stk stk--uring" data-id="uring" style="--r:4deg;aspect-ratio:1000/1000"><img src="/src/img/still/uring.webp" width="1000" height="1000" alt="" loading="lazy"></span>
+                    </div>
+                    <figcaption>One slot per io_uring operation. 61 of 65 shut is the low end of what I measured.</figcaption>
+                </figure>
+                <div class="say">
+                    <h2 id="h-uring">uring-policy</h2>
+                    <p class="big">io_uring is a second way into the Linux kernel, and seccomp can’t see it. So many
+                        systems just switch it off.</p>
+                    <p>My tool watches an app with an eBPF tracer, writes a short allowlist you can review, then starts
+                        the app so the kernel refuses everything else.</p>
+                    <ul class="facts">
+                        <li><b>93.8–98.5%</b> of 65 operations refused, across 6 applications including PostgreSQL and fio</li>
+                        <li><b>39 of 39</b> kernel enforcement tests pass</li>
+                        <li><b>Within about 1%</b> of baseline for reads</li>
+                        <li><b>15 of 21</b> compatibility tests pass, and the failures are explained</li>
+                    </ul>
+                    <div class="aside">
+                        <svg viewBox="0 0 296 22" role="img" aria-label="30 bars, one per run. 7 are marked."><rect x="0" y="7" width="6" height="9" rx="1"/><rect x="10" y="7" width="6" height="9" rx="1"/><rect x="20" y="0" width="6" height="22" rx="1" class="on"/><rect x="30" y="7" width="6" height="9" rx="1"/><rect x="40" y="7" width="6" height="9" rx="1"/><rect x="50" y="7" width="6" height="9" rx="1"/><rect x="60" y="7" width="6" height="9" rx="1"/><rect x="70" y="0" width="6" height="22" rx="1" class="on"/><rect x="80" y="0" width="6" height="22" rx="1" class="on"/><rect x="90" y="7" width="6" height="9" rx="1"/><rect x="100" y="7" width="6" height="9" rx="1"/><rect x="110" y="7" width="6" height="9" rx="1"/><rect x="120" y="7" width="6" height="9" rx="1"/><rect x="130" y="7" width="6" height="9" rx="1"/><rect x="140" y="7" width="6" height="9" rx="1"/><rect x="150" y="0" width="6" height="22" rx="1" class="on"/><rect x="160" y="7" width="6" height="9" rx="1"/><rect x="170" y="7" width="6" height="9" rx="1"/><rect x="180" y="7" width="6" height="9" rx="1"/><rect x="190" y="0" width="6" height="22" rx="1" class="on"/><rect x="200" y="7" width="6" height="9" rx="1"/><rect x="210" y="7" width="6" height="9" rx="1"/><rect x="220" y="7" width="6" height="9" rx="1"/><rect x="230" y="7" width="6" height="9" rx="1"/><rect x="240" y="0" width="6" height="22" rx="1" class="on"/><rect x="250" y="7" width="6" height="9" rx="1"/><rect x="260" y="7" width="6" height="9" rx="1"/><rect x="270" y="7" width="6" height="9" rx="1"/><rect x="280" y="0" width="6" height="22" rx="1" class="on"/><rect x="290" y="7" width="6" height="9" rx="1"/></svg>
+                        <p>30 identical PostgreSQL runs. Only 7 used one particular flag, so one profile is not enough.</p>
+                    </div>
+                    <p class="meta">Master’s major project, Dec 2026 to present. Rust, C, eBPF, libbpf. Research
+                        prototype, tested in a VM. <span class="soon">repo opening soon</span></p>
                 </div>
             </div>
-        </article>
+        </section>
 
-        <article class="card card--recognition" id="recognition" data-effect="dither">
-            <h2 class="card__title">Recognition</h2>
-            <div class="card__entries">
-                <div class="card__entry">
-                    <p class="card__name">2nd Place, ABBS Bengaluru Hackathon 2026</p>
-                    <p class="card__meta">Aegis, a real-time phishing and fraud detection platform</p>
-                </div>
-                <div class="card__entry">
-                    <p class="card__name">Participant, FantomCode 2026</p>
-                    <p class="card__meta">RVITM Bengaluru hackathon, with OpenAudit</p>
+        <section class="stop work work--flip" data-stop="yld" id="yld" aria-labelledby="h-yld">
+            <div class="pin">
+                <figure>
+                    <div class="spot">
+                        <span class="stk stk--yld" data-id="yld" style="--r:-3.4deg;aspect-ratio:1000/1000"><img src="/src/img/still/yld.webp" width="1000" height="1000" alt="" loading="lazy"></span>
+                    </div>
+                    <figcaption>False colour, the way a satellite sees gardens. Drawn in code, not a real scene.</figcaption>
+                </figure>
+                <div class="say">
+                    <h2 id="h-yld">yld-analysis</h2>
+                    <p class="big">Yellow Leaf Disease can halve an arecanut garden’s yield within three years. Today
+                        people find it by walking.</p>
+                    <p>I mapped 110,905 ha of arecanut across Sringeri, Sulya, Koppa and Tirthahalli, 2018 to 2026, and
+                        tracked which gardens keep getting worse.</p>
+                    <ul class="facts">
+                        <li><b>2,816 → 4,698 ha</b> of persistent YLD-like decline, 2021 to 2026. A satellite proxy, not confirmed disease</li>
+                        <li><b>10 m</b> Sentinel-2 pixels, 15 vegetation indices</li>
+                        <li><b>Kappa 0.86–0.93</b> against rule-based labels, which is not field accuracy</li>
+                        <li><b>No skill gained</b> from rainfall forecasts. I tried, it’s in the results</li>
+                    </ul>
+                    <p class="meta">Center of Excellence internship, RVCE-Boston, Aug to Dec 2026, with RRSC-South and
+                        CPCRI. Python, scikit-learn, QGIS. 100+ tests in CI.</p>
+                    <p><a href="https://github.com/Kr1szz/yld-analysis">Read the code on GitHub</a></p>
                 </div>
             </div>
-            <div class="card__flow" aria-hidden="true">
-                <div class="flow">
-                    <span>Aegis</span><span>Phishing</span><span>Fraud detection</span><span>Real-time</span>
-                    <span>Aegis</span><span>Phishing</span><span>Fraud detection</span><span>Real-time</span>
-                </div>
-                <div class="flow flow--back">
-                    <span>OpenAudit</span><span>Receipts</span><span>Tax</span><span>Expense audit</span>
-                    <span>OpenAudit</span><span>Receipts</span><span>Tax</span><span>Expense audit</span>
-                </div>
-                <div class="flow">
-                    <span>Hackathons</span><span>Bengaluru</span><span>2026</span><span>Ship it</span>
-                    <span>Hackathons</span><span>Bengaluru</span><span>2026</span><span>Ship it</span>
-                </div>
-            </div>
-        </article>
+        </section>
 
-        <article class="card card--contact" id="contact" data-effect="ascii">
-            <h2 class="card__title">Contact</h2>
-            <div class="card__entries">
-                <a class="card__entry" href="mailto:gopalkrishnajs@proton.me">
-                    <p class="card__name">Email</p>
-                    <p class="card__meta">gopalkrishnajs@proton.me</p>
-                </a>
-                <a class="card__entry" href="https://github.com/kr1szz" target="_blank" rel="noopener noreferrer">
-                    <p class="card__name">GitHub</p>
-                    <p class="card__meta">github.com/kr1szz</p>
-                </a>
-                <a class="card__entry" href="https://linkedin.com/in/gopalkrishnajs" target="_blank"
-                    rel="noopener noreferrer">
-                    <p class="card__name">LinkedIn</p>
-                    <p class="card__meta">linkedin.com/in/gopalkrishnajs</p>
-                </a>
-                <a class="card__entry" href="/resume/resume.pdf" target="_blank">
-                    <p class="card__name">Resume</p>
-                    <p class="card__meta">( the paper version )</p>
-                </a>
+        <section class="stop rest" data-stop="rest" id="rest" aria-labelledby="h-rest">
+            <div class="spot"></div>
+            <div class="sheet">
+                <h2 id="h-rest">The rest of the lid</h2>
+                <ul class="entries">
+                    <li class="entry" id="skypulse">
+                        <img src="/src/img/still/sky.webp" width="680" height="680" alt="" loading="lazy">
+                        <div>
+                            <h3><a href="https://github.com/Kr1szz/global-flight-heatmap">SkyPulse</a></h3>
+                            <p>A live map of about 9,000 aircraft. KPIs are computed once per snapshot, so the median API call takes around 10 ms.</p>
+                            <p class="stack">FastAPI, React, TypeScript, PostgreSQL/PostGIS, Redis, Docker. June 2026 to present.</p>
+                        </div>
+                    </li>
+                    <li class="entry" id="avengers-command">
+                        <img src="/src/img/still/cmd.webp" width="680" height="715" alt="" loading="lazy">
+                        <div>
+                            <h3><a href="https://github.com/Kr1szz/shield-bmsit">Avengers Command</a></h3>
+                            <p>A S.H.I.E.L.D.-style crisis console with a 3D globe. 1st prize in web designing at TECHNIX 8.0, BMSITM Bengaluru.</p>
+                            <p class="with">Co-authored with Devika Menon (Team Breakpoints).</p>
+                            <p class="stack">React, three.js, SQLite. 2026.</p>
+                        </div>
+                    </li>
+                    <!-- To change a description, edit the two paragraphs in its entry. Nothing else depends on them. -->
+                    <li class="entry" id="toralizer">
+                        <img src="/src/img/still/onion.webp" width="680" height="722" alt="" loading="lazy">
+                        <div>
+                            <h3><a href="https://github.com/Kr1szz/toralizer">Toralizer</a></h3>
+                            <p>Routes an unmodified program’s TCP through a SOCKS5 proxy, built for Tor, and fails closed rather than connecting directly. Hostnames reach the proxy unresolved. io_uring would be a way around it, so a seccomp filter blocks that too. 25 automated tests, plus 6 checks on the real Tor network, run on every push.</p>
+                            <p class="stack">C, LD_PRELOAD, seccomp.</p>
+                        </div>
+                    </li>
+                    <li class="entry" id="crossbook">
+                        <img src="/src/img/still/book.webp" width="680" height="544" alt="" loading="lazy">
+                        <div>
+                            <h3><a href="https://github.com/Kr1szz/cpp-hft-engine">Crossbook</a></h3>
+                            <p>A limit order book and matching engine: price-time priority, partial fills, market, IOC and FOK orders, average O(1) cancel. Checked against a simple reference engine over 200,000 random operations, also under ASan and UBSan. Profiling doubled median throughput to about 21 million operations a second with 10,000 resting orders (one thread, synthetic workload, laptop).</p>
+                            <p class="stack">C++17.</p>
+                        </div>
+                    </li>
+                </ul>
+                <div class="cols">
+                    <section>
+                        <h3>Roles</h3>
+                        <dl>
+                            <div><dt>Student Placement Coordinator</dt><dd>RVCE, Apr 2026 to present</dd></div>
+                            <div><dt>Center of Excellence intern</dt><dd>RVCE-Boston, Aug to Dec 2026. That’s <a href="#yld">yld-analysis</a></dd></div>
+                            <div><dt>Student coordinator, ICOSICS 2026</dt><dd>IEEE, Secure IoT and Cybersecurity, Sep 2026</dd></div>
+                            <div><dt>Student coordinator, IEEE workshop</dt><dd>Gen AI and Agentic Intelligence, Apr 2026</dd></div>
+                            <div><dt>Student coordinator, Exceptions 2026</dt><dd>IT Management event, Dept. of MCA, RVCE</dd></div>
+                        </dl>
+                    </section>
+                    <section>
+                        <h3>Stack</h3>
+                        <dl>
+                            <div><dt>Languages</dt><dd>C, C++, Rust, Python, TypeScript, SQL</dd></div>
+                            <div><dt>Systems</dt><dd>Linux, eBPF, io_uring, Docker, Kubernetes, AWS, Git, GitHub Actions</dd></div>
+                            <div><dt>Backend</dt><dd>FastAPI, Node.js, PostgreSQL, PostGIS, Redis</dd></div>
+                            <div><dt>ML</dt><dd>scikit-learn, NumPy, Pandas</dd></div>
+                        </dl>
+                    </section>
+                    <section>
+                        <h3>Education</h3>
+                        <dl>
+                            <div><dt>MCA, RV College of Engineering</dt><dd>2025 to 2027, CGPA 8.48/10</dd></div>
+                            <div><dt>BCA, Sri Bhuvanendra College, Karkala</dt><dd>2022 to 2025, CGPA 9.00/10</dd></div>
+                        </dl>
+                    </section>
+                    <section>
+                        <h3>Recognition</h3>
+                        <dl>
+                            <div><dt>1st prize, web designing</dt><dd>TECHNIX 8.0, BMSITM Bengaluru, 2026</dd></div>
+                            <div><dt>2nd place</dt><dd>ABBS Bangalore Hackathon 2026</dd></div>
+                        </dl>
+                    </section>
+                </div>
             </div>
-            <p class="card__where">Bangalore, India · <span data-clock></span></p>
-        </article>
 
-        <article class="card card--workcta" id="work-cta" data-effect="dots">
-            <div class="workcta__face">
-                <h2 class="card__title">Work</h2>
-                <p class="index__label">Selected work:</p>
-                <ol class="index">
-                    <li><a href="#work" data-go="p0">SkyPulse<span aria-hidden="true">←</span></a></li>
-                    <li><a href="#work" data-go="p1">Veles<span aria-hidden="true">←</span></a></li>
-                    <li><a href="#work" data-go="p2">Aegis<span aria-hidden="true">←</span></a></li>
-                    <li><a href="#work" data-go="p3">OpenAudit<span aria-hidden="true">←</span></a></li>
-                    <li><a href="#work" data-go="p4">Toralizer<span aria-hidden="true">←</span></a></li>
-                    <li><a href="#work" data-go="p5">Crossbook<span aria-hidden="true">←</span></a></li>
-                    <li><a href="#work" data-go="p6">Arecanut YLD<span aria-hidden="true">←</span></a></li>
-                </ol>
+            <section class="off" id="off" aria-labelledby="h-off">
+                <span class="stk stk--record" data-id="record" style="--r:0deg;aspect-ratio:680/680"><img src="/src/img/still/record.webp" width="680" height="680" alt="" loading="lazy"></span>
+                <span class="stk stk--nerd" data-id="nerd" style="--r:4.6deg;aspect-ratio:680/637"><img src="/src/img/still/nerd.webp" width="680" height="637" alt="" loading="lazy"></span>
+                <div class="off__text">
+                    <h2 id="h-off">Off the clock</h2>
+                    <p class="big">I’m a fan of FC Bayern, Red Bull Racing and Red Bull, the drink. Also music, motorsports and anything new.</p>
+                    <!-- Filled by src/music.ts when there is a real track to show -->
+                    <div class="music" id="music" hidden>
+                        <p class="music__state"></p>
+                        <p class="music__track" dir="auto"></p>
+                        <p class="music__artist" dir="auto"></p>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <section class="stop contact" data-stop="end" id="contact" aria-labelledby="h-contact">
+            <div class="spot">
+                <span class="stk stk--tag" data-id="tag" style="--r:-2.9deg;aspect-ratio:680/425"><img src="/src/img/still/tag.webp" width="680" height="425" alt="" loading="lazy"></span>
             </div>
-            <nav class="menu" id="menu" aria-label="Menu">
-                <a class="menu__home" href="#top" data-go="home" aria-label="Gopalkrishna JS, back to the start">Gopalkrishna JS</a>
-                <a href="#work" data-go="work">Work</a>
-                <a href="#about" data-go="1">About</a>
-                <a href="#stack" data-go="2">Stack</a>
-                <a href="#experience" data-go="3">Experience</a>
-                <a href="#education" data-go="4">Education</a>
-                <a href="#contact" data-go="6">Contact</a>
-                <button class="menu__burger" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
-            </nav>
-        </article>
+            <div class="say">
+                <h2 id="h-contact">If found, please email.</h2>
+                <p class="big">I’m open to new roles and collaborations. Send me a problem and I’ll probably get nerd-sniped.</p>
+                <p class="mail"><a href="mailto:gopalkrishnajs@proton.me">gopalkrishnajs@proton.me</a></p>
+                <ul class="links">
+                    <li><a class="tape tape--hot" href="/resume/resume.pdf">resume (PDF)</a></li>
+                    <li><a class="tape" href="https://github.com/Kr1szz">GitHub</a></li>
+                    <li><a class="tape" href="https://linkedin.com/in/gopalkrishnajs">LinkedIn</a></li>
+                    <li><a class="tape" href="https://x.com/Kr1szz">X</a></li>
+                </ul>
+            </div>
+        </section>
     </main>
 
-    <section class="work" id="work" aria-label="Work">
-        <article class="project" data-cover="heatmap">
-            <canvas class="project__cover" aria-hidden="true"></canvas>
-            <div class="project__body">
-                <p class="project__meta">2026 – Present</p>
-                <h3 class="project__title">SkyPulse</h3>
-                <p class="project__text">A real-time flight tracking and geospatial analytics platform. Streams 1,000+
-                    aircraft records over WebSockets onto interactive maps and dynamic heatmaps, at roughly 500 ms
-                    latency in testing.</p>
-                <p class="project__stack">React · TypeScript · FastAPI · PostgreSQL/PostGIS · Redis · Docker</p>
-                <p class="project__links"><a href="https://github.com/Kr1szz/global-flight-heatmap" target="_blank"
-                        rel="noopener noreferrer">GitHub</a></p>
-            </div>
-        </article>
-
-        <article class="project" data-cover="shield">
-            <canvas class="project__cover" aria-hidden="true"></canvas>
-            <div class="project__body">
-                <p class="project__meta">2026</p>
-                <h3 class="project__title">Veles</h3>
-                <p class="project__text">A local demo app for verification risk scoring: KYC and transaction endpoints,
-                    a review dashboard with audit records, and a polite same-origin crawler, with optional C++ scoring
-                    acceleration.</p>
-                <p class="project__stack">Python · C++ · React · SQLite · Redis · Docker</p>
-                <p class="project__links"><a href="https://github.com/Kr1szz/Veles" target="_blank"
-                        rel="noopener noreferrer">GitHub</a></p>
-            </div>
-        </article>
-
-        <article class="project" data-cover="radar">
-            <canvas class="project__cover" aria-hidden="true"></canvas>
-            <div class="project__body">
-                <p class="project__meta">2nd Place, ABBS Bengaluru Hackathon 2026</p>
-                <h3 class="project__title">Aegis</h3>
-                <p class="project__text">A real-time phishing and fraud detection platform, built at the ABBS Bengaluru hackathon.</p>
-                <p class="project__stack">Next.js · FastAPI · Python</p>
-                <p class="project__links"><a href="https://github.com/Kr1szz/aegis" target="_blank"
-                        rel="noopener noreferrer">GitHub</a></p>
-            </div>
-        </article>
-
-        <article class="project" data-cover="receipt">
-            <canvas class="project__cover" aria-hidden="true"></canvas>
-            <div class="project__body">
-                <p class="project__meta">FantomCode, RVITM Bengaluru 2026</p>
-                <h3 class="project__title">OpenAudit</h3>
-                <p class="project__text">AI-powered expense auditing that reads receipts, flags likely fraud, calculates
-                    taxes and turns spending into actionable insights.</p>
-                <p class="project__stack">JavaScript · Node.js</p>
-                <p class="project__links">
-                    <a href="https://open-audit-dusky.vercel.app/" target="_blank" rel="noopener noreferrer">Live</a>
-                    <a href="https://github.com/Kr1szz/OpenAudit" target="_blank"
-                        rel="noopener noreferrer">GitHub</a>
-                </p>
-            </div>
-        </article>
-
-        <article class="project" data-cover="onion">
-            <canvas class="project__cover" aria-hidden="true"></canvas>
-            <div class="project__body">
-                <p class="project__meta">Linux tool</p>
-                <h3 class="project__title">Toralizer</h3>
-                <p class="project__text">An <code>LD_PRELOAD</code> library that intercepts <code>connect()</code> and
-                    routes outbound TCP through Tor's SOCKS5 proxy, so tools like curl and ssh use Tor without native
-                    proxy support.</p>
-                <p class="project__stack">C · Linux · SOCKS5 · Tor</p>
-                <p class="project__links"><a href="https://github.com/Kr1szz/toralizer" target="_blank"
-                        rel="noopener noreferrer">GitHub</a></p>
-            </div>
-        </article>
-
-        <article class="project" data-cover="book">
-            <canvas class="project__cover" aria-hidden="true"></canvas>
-            <div class="project__body">
-                <p class="project__meta">C++ HFT Engine / systems study</p>
-                <h3 class="project__title">Crossbook</h3>
-                <p class="project__text">An educational limit order book and matching engine in C++17: price-time priority, partial fills, cancellation, unit tests and benchmarks. Single-threaded, and a simulator rather than a live trading system.</p>
-                <p class="project__stack">C++17 · CMake · Ninja · CTest · Linux</p>
-                <p class="project__links"><a href="https://github.com/Kr1szz/cpp-hft-engine" target="_blank"
-                        rel="noopener noreferrer">GitHub</a></p>
-            </div>
-        </article>
-
-        <article class="project" data-cover="crop">
-            <canvas class="project__cover" aria-hidden="true"></canvas>
-            <div class="project__body">
-                <p class="project__meta">Research, with RRSC-South and CPCRI</p>
-                <h3 class="project__title">Arecanut YLD detection</h3>
-                <p class="project__text">Mapped arecanut plantations from three years of Sentinel-2 imagery, using 15
-                    vegetation indices and Random Forest classification to grade crop health and locate disease
-                    hotspots.</p>
-                <p class="project__stack">Python · Sentinel-2 · GIS · Random Forest</p>
-            </div>
-        </article>
-
-        <footer class="project project--end">
-            <div class="project__body">
-                <h3 class="project__title">That's the valley.</h3>
-                <p class="project__text">Most of my work is on <a href="https://github.com/kr1szz" target="_blank"
-                        rel="noopener noreferrer">GitHub</a>, <a href="https://github.com/Kr1szz/gopalkrishnajs"
-                        target="_blank" rel="noopener noreferrer">this site</a> included. A message about something
-                    that recently fascinated you is always welcome.</p>
-                <p class="project__links">
-                    <a href="#top" data-go="home">Fly home</a>
-                    <a href="mailto:gopalkrishnajs@proton.me">Send a plane</a>
-                </p>
-                <p class="project__meta">Bangalore, India · <span data-clock></span></p>
-                <p class="project__foot">
-                    <a href="mailto:gopalkrishnajs@proton.me">gopalkrishnajs@proton.me</a>
-                    <a href="https://github.com/kr1szz" target="_blank" rel="noopener noreferrer">GitHub</a>
-                    <a href="https://linkedin.com/in/gopalkrishnajs" target="_blank"
-                        rel="noopener noreferrer">LinkedIn</a>
-                </p>
-            </div>
-        </footer>
-    </section>
-
-    <!-- Scroll length for the whole flight; sized in script -->
-    <div class="scroll-track" id="track" aria-hidden="true"></div>
-
+    <button class="tape reset" type="button" hidden>put the stickers back</button>
     <script type="module" src="/src/main.ts"></script>
 </body>
 
