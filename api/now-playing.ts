@@ -63,9 +63,12 @@ async function listenBrainz(signal: AbortSignal): Promise<NowPlaying | undefined
     const found = now ?? last, meta = found?.track_metadata, info = meta?.additional_info, track = text(meta?.track_name);
     if (!track) return;
     const at = Number(found.listened_at), id = text(info?.recording_mbid ?? meta.mbid_mapping?.recording_mbid);
+    const artist = text(meta.artist_name), part = (v: string) => encodeURIComponent(v).replace(/%20/g, '+');
+    // ListenBrainz can follow a Last.fm account; those songs come without a link of their own
+    const lastfm = /lastfm importer/i.test(text(info?.submission_client)) && artist ? `https://www.last.fm/music/${part(artist)}/_/${part(track)}` : '';
     return {
-        playing: !!now, track, artist: text(meta.artist_name),
-        url: link(info?.spotify_id) || link(info?.origin_url) || (id ? link(`https://musicbrainz.org/recording/${id}`) : ''),
+        playing: !!now, track, artist,
+        url: link(info?.spotify_id) || link(info?.origin_url) || link(lastfm) || (id ? link(`https://musicbrainz.org/recording/${id}`) : ''),
         playedAt: !now && at > 0 ? new Date(at * 1000).toISOString() : null,
     };
 }

@@ -35,7 +35,7 @@ npm run art        # redraw the sticker images, needs Chromium and a free port 5
 
 ## Music line
 
-Three sources, first one that answers wins: Spotify directly, ListenBrainz (both set up in the Vercel project settings, see `.env.example`), or the hand-picked songs in `src/on-repeat.ts`. With none of them the line stays hidden. `npm run dev` does not run the function; use `vercel dev` for that.
+Three sources, first one that answers wins: Spotify directly, ListenBrainz (which can follow a Spotify or Last.fm account; both set up in the Vercel project settings, see `.env.example`), or the hand-picked songs in `src/on-repeat.ts`. With none of them the line stays hidden. `npm run dev` does not run the function; use `vercel dev` for that.
 
 ## Fallbacks
 
