@@ -61,22 +61,23 @@ void main(){
 }`;
 export const LV=`#version 300 es
 void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,1.,1.);}`;
-export const LF=COMMON+`out vec4 o;uniform vec3 uEye,uLid,uLidX;
+export const LF=COMMON+`out vec4 o;uniform vec3 uEye,uLid;uniform vec2 uMat,uSize;uniform sampler2D uPrn;
 // screen boxes that hold text: the lid is kept smooth and even there. xy centre, zw half size, device px
 uniform vec4 uCalm[4];uniform float uSoft;
 float box(vec2 p,vec2 b,float r){p=abs(p)-b+r;return length(max(p,0.))+min(max(p.x,p.y),0.)-r;}
+// lines every s units, w wide, faded instead of shimmering when they get thinner than a pixel
+float line(vec2 p,float s,float w,float px){vec2 k=abs(fract(p/s-.5)-.5)*s;vec2 h=clamp((w*.5+px*.5-k)/px,0.,1.)*min(1.,w/px+.25);return max(h.x,h.y);}
 void main(){
   vec2 n=gl_FragCoord.xy/uRes*2.-1.-uShift;n.x*=uRes.x/uRes.y;n/=uF;
   float y=n.y*uD/(cos(uTilt)-n.y*sin(uTilt)),d=uD+y*sin(uTilt);vec2 q=vec2(n.x*d,y);
   float cr=cos(uRoll),sr=sin(uRoll);q=mat2(cr,-sr,sr,cr)*q+uC;
+  float fwd=length(vec2(dFdx(q.x),dFdy(q.x)));
   float df=abs(d-uD)/uD,b=log2(1.+(df*df/(df+.05))*42.);
   mat2 m=mat2(.8,.6,-.6,.8);
   vec4 a=WEAR(q/15.,b),a2=WEAR(m*q/8.3+.37,b),a3=vec4(texture(uNoi,m*m*q/47.+.1).g);
   float grain=texture(uNoi,q/3.1*8.).r-.5;
   float calm=0.;for(int i=0;i<4;i++){if(uCalm[i].z<=0.)continue;vec2 k=abs(gl_FragCoord.xy-uCalm[i].xy)-uCalm[i].zw;calm=max(calm,1.-smoothstep(0.,uSoft,length(max(k,0.))));}
   float raw=1.-calm;a.rg*=raw;a2.rg*=raw;a.a=mix(a.a,.42,calm*.8);a2.a=mix(a2.a,.42,calm*.8);a3.a=mix(a3.a,.42,calm*.8);
-  // lid outline; the bottom runs on past anything the camera sees
-  vec2 lc=vec2(uLidX.x,uLidX.z-900.);float e=box(q-lc,vec2(uLidX.y,900.),2.2);
   vec3 N=normalize(vec3((a.b-.5)*.10+(a.g-.0)*.16,(a2.b-.5)*.10-(a2.g)*.12,1.));
   vec3 P=vec3(q,0),V=normalize(uEye-P),L=normalize(uL),H=normalize(L+V);
   float nh=max(dot(N,H),0.);
@@ -85,8 +86,7 @@ void main(){
   vec3 c=lid*(.62+.55*cloud);
   c+=grain*.055*(.6+lid);
   // anodising worn thin, then through to aluminium
-  float edge=smoothstep(-.7,-.02,e);
-  float wear=smoothstep(.62,.80,cloud+edge*.42+a.b*.05);
+  float wear=smoothstep(.62,.80,cloud+a.b*.05);
   c=mix(c,mix(lid,vec3(.80,.74,.76),.40),wear*.42);
   float glint=.25+1.1*pow(nh,14.);
   c=mix(c,vec3(.90,.84,.85),clamp(a.r*.34*glint+a2.r*.20*glint,0.,.6));
@@ -98,10 +98,31 @@ void main(){
   vec3 R=reflect(-V,normalize(N*vec3(.35,.35,1.)));vec2 wq=q-uC+R.xy/R.z*uD*.55-vec2(-.30,.62)*uD;wq=mat2(.94,.34,-.34,.94)*wq/uD;
   float pane=1.-smoothstep(-.055,.05,box(wq,vec2(.40,.23),.03));pane*=1.-.55*(1.-smoothstep(.004,.03,abs(wq.x)));
   c+=tint*pane*(.20+.10*grain)*(1.-calm*.75);
-  // chamfer
-  float ch=smoothstep(-.20,-.15,e)*(1.-smoothstep(-.02,.0,e));
-  c=mix(c,vec3(.88,.82,.83)*(.7+.5*a.a),ch*.85);
-  if(e>-.02){vec3 desk=vec3(.20,.15,.25)*(1.+.5*a3.a);desk*=smoothstep(-.4,3.2,e)*.8+.2;c=mix(c,desk,smoothstep(-.02,.03,e));}
+  // the A3 cutting mat on the burgundy table, true to size: one unit is a centimetre. k: from its top left corner
+  vec2 k=vec2(q.x-uMat.x,uMat.y-q.y),g=k-1.;float px=max(fwd,.0001),out_=box(k-uSize,uSize,.4);
+  c*=mix(.22,1.,smoothstep(-.05,.85,out_+.16*(k.y-k.x)/max(1.,length(k))));     // its shadow
+  if(out_<px){
+    vec3 pale=vec3(.80,.88,1.),desk=vec3(.095,.225,.66)*(.86+.3*a3.a+.10*grain);
+    // the printed square: half centimetres, centimetres, every fifth heavier, diagonals, and a frame round it
+    vec2 far=uSize*2.-2.;float in_=min(min(g.x,g.y),min(far.x-g.x,far.y-g.y)),on=smoothstep(-px,px,in_);
+    float ink=max(max(line(g,.5,.010,px)*.16,line(g,1.,.014,px)*.36),max(line(g,5.,.035,px)*.8,line(vec2(g.x-g.y,99.5)*.7071,7.0711,.02,px)*.5))*on;
+    ink=max(ink,smoothstep(.022+px*.5,.022-px*.5,abs(in_))*.9);
+    // ruler: a tick each millimetre, longer at 5 and 10, then the number
+    bool top=g.y<g.x;float al=top?g.x:g.y,off=top?-g.y:-g.x;
+    if(off>0.&&al>-.3&&al<(top?far.x:far.y)+.3){
+      float mm=floor(al*10.+.5),len=mod(mm,10.)<.5?.24:mod(mm,5.)<.5?.17:.10;
+      ink=max(ink,smoothstep(.008+px*.5,.008-px*.5,abs(al-mm*.1))*min(1.,.016/px+.2)*step(off,len)*step(-.05,al)*step(al,(top?far.x:far.y)+.05)*.75);
+      float no=floor(al+.5);vec2 t=vec2(al-no,off-.50);if(!top)t=vec2(.50-off,al-no);else t.y=-t.y;t=t/.52+.5;
+      if(no<40.5&&t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.)ink=max(ink,textureLod(uPrn,(vec2(mod(no,8.),floor(no/8.))+t)/8.,clamp(log2(px*123.),0.,3.)).r*.85);
+    }
+    // the size, in the corner and along the top
+    vec2 t=(g-vec2(.16,.14))/vec2(1.16,.58);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.)ink=max(ink,textureLod(uPrn,vec2(t.x*.25,.75+t.y*.125),clamp(log2(px*110.),0.,3.)).r);
+    t=(g-vec2(5.15,.13))/vec2(4.6,.46);if(t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.)ink=max(ink,textureLod(uPrn,vec2(t.x,.875+t.y*.1),clamp(log2(px*111.),0.,3.)).r*.9);
+    desk=mix(desk,pale,ink*(.78+.22*a3.a)*(1.-calm*.86));
+    desk*=1.-.30*a.g-.12*a2.r;desk+=.05*pow(nh,8.)+vec3(.05,.07,.06)*pane*(1.-calm*.75);
+    desk+=vec3(.18,.26,.34)*smoothstep(-.13,-.04,out_);                     // its cut edge catches the light
+    c=mix(desk,c,smoothstep(-px,px,out_));
+  }
   vec2 v=gl_FragCoord.xy/uRes-.5;c*=1.-dot(v,v)*.42;
   o=vec4(c,1);
 }`;

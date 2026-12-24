@@ -1,4 +1,7 @@
-/* "Playing now" or "Last played", from /api/now-playing. No data, no line. */
+/* "Playing now" or "Last played", from /api/now-playing. Without that, "On repeat" from the
+   hand-picked list in on-repeat.ts, a new one each day. No data and an empty list, no line. */
+import { ON_REPEAT } from './on-repeat';
+
 interface Track { playing: boolean; track: string; artist: string; url: string; playedAt: string | null }
 
 const EVERY = 60_000;
@@ -22,11 +25,15 @@ function ago(iso: string | null) {
     return say(Math.floor(m / 1440), 'day');
 }
 
-function show(t: Track | null) {
+const picked = () => ON_REPEAT.length ? parse(ON_REPEAT[Math.floor(Date.now() / 86_400_000) % ON_REPEAT.length]) : null;
+
+function show(live: Track | null) {
+    const t = live ?? picked();
     const box = document.getElementById('music')!, [state, track, artist] = [...box.children] as HTMLElement[];
     box.hidden = !t;
     if (!t) return;
-    state.textContent = t.playing ? 'Playing now' : `Last played${ago(t.playedAt)}`;
+    const on = t.url.startsWith('https://open.spotify.com/') ? ' on Spotify' : '';     // Spotify asks for the credit
+    state.textContent = !live ? `On repeat${on}` : t.playing ? `Playing now${on}` : `Last played${on}${ago(t.playedAt)}`;
     artist.textContent = t.artist;
     const old = track.querySelector('a');
     if (old && old.href === t.url && old.textContent === t.track) return;     // leave a focused link alone

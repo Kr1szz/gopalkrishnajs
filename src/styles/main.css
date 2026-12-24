@@ -9,12 +9,12 @@
      .gl        the lid is drawing; the images step aside. */
 :root {
     --lid: #7d2234; --etch: #fdf1ee; --ink: #17163b; --paper: #f7f8fb;
-    --marigold: #ffb81f; --gold: #ffd069;
+    --marigold: #a5e3c8; --gold: #a5e3c8;
     --sans: Helv, 'Helvetica Neue', Helvetica, Arial, sans-serif;
     --pad: clamp(20px, 4.4vw, 72px);
 }
 * { box-sizing: border-box; margin: 0 }
-html { overflow-x: clip; background: var(--lid); scroll-behavior: smooth; -webkit-text-size-adjust: 100% }
+html { overflow-x: clip; background: #1a3da8; scroll-behavior: smooth; -webkit-text-size-adjust: 100% }
 body { overflow-x: clip; font: 400 17px/1.5 var(--sans); color: var(--etch) }
 main { position: relative }
 img { display: block; max-width: 100%; height: auto }
@@ -36,6 +36,8 @@ a:hover { text-decoration-thickness: .16em }
 .opening, .opening body { background: #0c080f }
 .opening .backdrop, .opening .stk--name img { visibility: hidden }
 .opening #lid { transition: opacity .3s ease-out }
+.lid .tapes, .lid main { transition: opacity .35s, translate .25s }
+.opening .tapes, .opening main, .landing .tapes, .landing main { opacity: 0 }
 
 /* embossed label tape */
 .tapes { position: absolute; z-index: 10; top: 22px; right: var(--pad); display: flex; gap: 10px; transition: translate .25s }
@@ -121,7 +123,6 @@ h2 { font-weight: 700; font-size: clamp(42px, 5vw, 76px); line-height: .98; lett
 .entry:nth-of-type(even) img { rotate: 3deg }
 .entry--lead { grid-column: 1 / -1; margin-bottom: var(--g) }
 .entry.entry--lead p { max-width: 76ch }
-.entry--lead p:nth-of-type(2) { margin-top: var(--g) }
 .sheet .soon { line-height: 18px; vertical-align: 3px }
 .entry p { max-width: 42ch }
 .with { font-weight: 700 }
@@ -133,20 +134,19 @@ dl { display: grid; gap: var(--g) }
 dt { font-weight: 700 }
 dd { margin: 0; color: #45436b }
 
-/* ---- real outputs, on the same paper ---- */
-.proof { display: grid; grid-template-columns: 1fr 1fr; gap: var(--g) calc(var(--g) * 1.5); padding-block: calc(var(--g) * 2) }
-.proof--maps { grid-template-columns: 900fr 1257fr }
-.proof h3, .proof__wide, .proof__note { grid-column: 1 / -1 }
-.sheet.proof h3 { font-size: 34px; line-height: calc(var(--g) * 2) }
-.work .proof figure { width: 100%; margin: 0; order: 0 }
-.proof__wide a { max-width: 1000px }
-.proof a { display: block; background: #fff; padding: 8px; border-radius: 3px; box-shadow: 0 1px 2px rgba(23, 22, 59, .3), 0 6px 16px rgba(23, 22, 59, .16) }
-.proof img { display: block; width: 100%; height: auto }
-.work .proof figcaption { width: auto; max-width: 90ch; margin: 10px 0 0; font-size: 15px; text-wrap: pretty; line-height: 1.45; text-shadow: none }
-.proof__note { color: #45436b; font-size: 14px }
+/* ---- real outputs, as stickers ----
+   On wide screens the lid draws them exactly where these figures are. */
+.out .pin { padding: 90px var(--pad) 40px; display: flex; flex-direction: column; justify-content: center; gap: 3vh }
+.out h3 { font-size: clamp(30px, 3.2vw, 50px); font-weight: 700; line-height: 1; letter-spacing: -.04em; margin-bottom: 8px }
+.out .say p { font-size: 15px }
+.out .spot { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 3.4vw; align-items: center; width: min(100%, 164vh); margin: 0 auto }
+[data-stop="yld-out"] .spot { grid-template-columns: 1fr 1fr 1.5fr; width: min(100%, 158vh) }
+.out figure { margin: 0 }
+.out .stk { width: 112%; margin-left: -6% }
+.out figcaption { font-size: 15px; line-height: 1.4; margin-top: 12px; max-width: 44ch; text-wrap: pretty }
 
 /* ---- off the clock ---- */
-.off { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 5vw; align-items: center; min-height: 92vh; padding: 90px var(--pad) }
+.off { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 5vw; align-items: center; min-height: min(92vh, 56vw); padding: 90px var(--pad) }
 .off .stk--record { width: min(100%, 62vh, 500px); justify-self: center }
 .off .stk--nerd { position: absolute; width: min(15vw, 210px); right: calc(var(--pad) + 1vw); bottom: 5vh }
 .off__text { max-width: 520px; text-shadow: 0 1px 0 rgba(50, 6, 18, .55) }
@@ -158,19 +158,23 @@ dd { margin: 0; color: #45436b }
 .music__artist { margin-top: 2px; -webkit-line-clamp: 1 }
 
 /* ---- the end ---- */
-.contact { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: 1.05fr 1fr; gap: 5vw; align-items: center; padding: 70px var(--pad) }
+.contact { min-height: min(100vh, 56vw); min-height: min(100svh, 56vw); display: grid; grid-template-columns: 1.05fr 1fr; gap: 5vw; align-items: center; padding: 70px var(--pad) }
 .contact .spot { width: min(100%, 560px); justify-self: center }
 .contact h2 { margin-bottom: 18px }
 .say .mail { font-weight: 700; font-size: clamp(20px, 2.3vw, 34px); letter-spacing: -.03em; margin-top: 26px }
 .links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px }
+
+.lead { font-weight: 700; font-size: 20px }
+.more { font-weight: 700 }
 
 /* ---- room for the camera (wide screens, WebGL) ---- */
 @media (min-width: 821px) {
     .lid .tapes { position: fixed }
     .lid .tapes.away:not(:focus-within) { translate: 0 -90px }
     .lid .hero { height: 150vh }
-    .lid .work { padding-bottom: 50vh }
-    .lid .proof { margin-top: 30vh }
+    .lid .work { height: 200vh }
+    .lid .out { height: 210vh }
+    .lid .out .pin { padding: 76px var(--pad) 20px }
     .lid .stop > .pin { position: sticky; top: 0; height: 100svh }
     .lid .work .pin { padding: 70px var(--pad) 24px }
     .lid .rest > .spot { display: block; height: 92vh }
@@ -213,8 +217,9 @@ dd { margin: 0; color: #45436b }
     .work figure { width: min(100%, 430px); margin: 0 auto }
     .work figcaption { margin-left: 0; width: 100% }
     .work .say { max-width: none; margin-top: 34px }
-    .work .proof { margin-top: 48px; padding-block: calc(var(--g) * 1.5); grid-template-columns: 1fr }
-    .sheet.proof h3 { font-size: 28px }
+    .out .pin { display: block; padding: 72px 20px 0 }
+    .out .spot, [data-stop="yld-out"] .spot { display: grid; grid-template-columns: 1fr; gap: 40px; width: 100%; margin-top: 26px }
+    .out .stk { width: min(100%, 380px); margin: 0 auto }
     .rest { padding-top: 84px }
     .sheet { margin: 0 12px; padding: calc(var(--g) * 2) 24px calc(var(--g) * 3) }
     .sheet h2 { font-size: 40px }

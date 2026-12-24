@@ -1,6 +1,6 @@
 # gopalkrishnajs
 
-Personal portfolio: a laptop lid covered in stickers, one per project. Scroll and the camera moves across the lid. The stickers peel, and you can drag them.
+Personal portfolio: a royal blue A3 cutting mat covered in stickers, one per project, on a burgundy table. Scroll and the camera moves across the mat. The stickers peel, and you can drag them.
 
 Live at [gopalkrishnajs.vercel.app](https://gopalkrishnajs.vercel.app).
 
@@ -35,7 +35,7 @@ npm run art        # redraw the sticker images, needs Chromium and a free port 5
 
 ## Music line
 
-Spotify scrobbles to Last.fm and the function reads it from there. Set `LASTFM_USER` and `LASTFM_API_KEY` in the Vercel project settings (see `.env.example`). Without them the line stays hidden. `npm run dev` does not run the function; use `vercel dev` for that.
+Three sources, first one that answers wins: Spotify directly, ListenBrainz (both set up in the Vercel project settings, see `.env.example`), or the hand-picked songs in `src/on-repeat.ts`. With none of them the line stays hidden. `npm run dev` does not run the function; use `vercel dev` for that.
 
 ## Fallbacks
 

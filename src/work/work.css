@@ -1,0 +1,185 @@
+/* The three project pages under /work/. No script: everything here is HTML and CSS. */
+@font-face { font-family: Heros; src: url(../fonts/heros-regular.woff2) format('woff2'); font-weight: 400; font-display: swap }
+@font-face { font-family: Heros; src: url(../fonts/heros-bold.woff2) format('woff2'); font-weight: 700; font-display: swap }
+
+:root {
+    --blue: #1a3da8; --deep: #15328c; --ink: #17163b; --soft: #4b4b6b; --paper: #f7f8fb; --tint: #e9edf8;
+    --mint: #a5e3c8; --burgundy: #7d2234; --rule: #c9d0e6;
+    --pad: clamp(20px, 5.6vw, 88px);
+    --gap: clamp(72px, 10vw, 150px);
+}
+* { box-sizing: border-box; margin: 0 }
+html { background: var(--blue); -webkit-text-size-adjust: 100% }
+body { font: 400 18px/1.55 Heros, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--ink); background: var(--paper) }
+img, svg { display: block; max-width: 100%; height: auto }
+ol, ul, dl, dd { padding: 0; margin: 0; list-style: none }
+i, em { font-style: normal }
+a { color: var(--blue); text-underline-offset: .2em; text-decoration-thickness: .07em }
+a:hover { text-decoration-thickness: .15em }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px }
+.top :focus-visible, .next :focus-visible { outline-color: var(--mint) }
+.skip { position: absolute; left: 16px; top: -80px; z-index: 2; background: var(--mint); color: var(--ink); padding: 10px 16px }
+.skip:focus { top: 16px; outline-color: #fff }
+
+/* header */
+.top { background: var(--blue); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 16px var(--pad); font-size: 16px }
+.top a { color: #fff; text-decoration: none; padding: 10px 0; justify-self: start }
+.top a:hover { text-decoration: underline }
+.top a:first-child { display: flex; align-items: center; gap: 10px }
+.top a:last-child { justify-self: end }
+.top .top__name { font-weight: 700 }
+.arrow { width: 20px; fill: none; stroke: currentColor; stroke-width: 2 }
+
+/* sticker, then the big picture half on the blue and half on the paper */
+.opener { background: linear-gradient(var(--blue) calc(100% - 200px), var(--paper) 0); padding: 18px var(--pad) 0 }
+.sticker { display: block; width: min(300px, 62vw); font-size: 16px; line-height: 1 }
+.opener .sticker { margin: 0 auto 44px; rotate: -2deg }
+.sticker img { width: 100% }
+.plate { background: #fff; max-width: 1180px; margin: 0 auto; padding: clamp(20px, 3.6vw, 52px); border: 1px solid var(--rule) }
+.plate--map { padding: 0 }
+.plate--map img { width: 100% }
+.plate--map figcaption { padding: 18px clamp(20px, 3vw, 36px) 22px; margin: 0; max-width: none; border-top: 1px solid var(--rule) }
+figcaption { font-size: 15px; line-height: 1.5; color: var(--soft); margin-top: 16px; max-width: 70ch }
+.plate figcaption { margin-top: 30px }
+
+/* headline, one number, a little text */
+.lead { max-width: 1180px; margin: 0 auto; box-sizing: content-box; padding: clamp(56px, 7vw, 104px) var(--pad) var(--gap); display: grid; grid-template-columns: 1fr 1fr; gap: 48px clamp(32px, 6vw, 96px) }
+.lead h2 { grid-column: 1 / -1; font-size: clamp(34px, 5vw, 68px); line-height: 1.04; letter-spacing: -.035em; max-width: 17em; text-wrap: balance }
+.number { font-size: 20px; line-height: 1.4; max-width: 24em }
+.number b { display: block; font-size: clamp(50px, 6.4vw, 88px); line-height: 1; letter-spacing: -.045em; color: var(--blue); margin-bottom: 14px; white-space: nowrap }
+.lead__text { font-size: 20px; max-width: 34em }
+p + p { margin-top: 1em }
+p, dd, figcaption { text-wrap: pretty }
+.nb { white-space: nowrap }
+.facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px clamp(24px, 4vw, 56px); border-top: 1px solid var(--rule); padding-top: 28px }
+.facts dt { font-weight: 700; font-size: 24px; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 6px }
+.facts dd { font-size: 16px; line-height: 1.5; color: var(--soft); max-width: 32ch }
+
+/* one point at a time: words left, picture right */
+.part { padding: 0 max(var(--pad), calc((100% - 1180px) / 2)) var(--gap); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 32px clamp(32px, 6vw, 96px); align-items: start }
+.part--tint { background: var(--tint); padding-top: calc(var(--gap) * .72); padding-bottom: calc(var(--gap) * .72); margin-bottom: var(--gap) }
+.part h2, .end h2 { font-size: clamp(28px, 2.7vw, 38px); line-height: 1.1; letter-spacing: -.03em; margin-bottom: 18px; text-wrap: balance }
+.part--stack { grid-template-columns: minmax(0, 1fr); gap: 44px }
+.part--stack .part__text { max-width: 40em }
+.part--stack img { width: 100%; border: 1px solid var(--rule) }
+.plain { max-width: 38em }
+.plain__big { font-weight: 700; font-size: 26px; line-height: 1.3; letter-spacing: -.02em }
+
+.end { max-width: 1180px; margin: 0 auto; box-sizing: content-box; padding: 0 var(--pad) var(--gap) }
+.end { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: clamp(32px, 6vw, 96px) }
+.end::before { content: ''; grid-column: 1 / -1; border-top: 1px solid var(--rule); margin-bottom: 32px }
+.end div { max-width: 38em }
+
+/* uring-policy: 65 operations for each app */
+.key { display: flex; gap: 28px; font-size: 15px; margin-bottom: 26px }
+.key span::before { content: ''; display: inline-block; width: 9px; height: 18px; margin-right: 9px; vertical-align: -3px; background: #cfd5e8 }
+.key .key__open::before { background: var(--blue) }
+.key span + span { margin: 0 }
+.ops { display: grid; gap: 14px }
+.ops li { display: grid; grid-template-columns: 112px 1fr 158px; gap: 18px; align-items: center; font-size: 17px }
+.ops svg { width: 100% }
+.ops .shut { fill: #cfd5e8 }
+.ops .open { fill: var(--blue) }
+.ops span { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums }
+.ops i { color: var(--soft); margin-left: 8px }
+
+/* the plocate hang */
+.hang ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px }
+.hang li { display: grid; grid-template-rows: auto 5.4em auto; font-size: 16px; line-height: 1.35; background: #fff; border-top: 6px solid var(--blue); padding: 16px 14px }
+.hang span { padding-top: 8px; color: var(--soft) }
+.hang em { font-weight: 700; padding-top: 12px; border-top: 1px solid var(--rule) }
+.hang .no { border-color: var(--burgundy) }
+.hang .no em { color: var(--burgundy) }
+.hang .lost { background: none; border: 2px dashed #8b93b4 }
+.hang .lost em { border-top-style: dashed; border-color: #8b93b4 }
+.hang__app { background: var(--ink); color: #fff; padding: 16px 18px; margin-top: 10px; font-weight: 700 }
+
+/* terminals, as text */
+.terms { display: grid; gap: 40px }
+.term { background: var(--ink); color: #e6e8f5; padding: 24px clamp(18px, 2.4vw, 30px) 26px; font: 15px/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; overflow-wrap: anywhere }
+.term p + p { margin: 0 }
+.term__cmd { color: #fff; margin-bottom: 12px }
+.term strong { color: var(--mint) }
+.term table { width: 100%; border-spacing: 0; margin-top: 10px }
+.term th { text-align: left; font-weight: 400; width: 5.5em }
+.term td:nth-child(2) { text-align: right; width: 5em; padding: 0 18px 0 0; overflow-wrap: normal }
+.term i { display: block; height: 12px; background: var(--mint) }
+.runs svg { width: 100%; fill: #a9b4d6; overflow: visible }
+.runs .on { fill: var(--blue) }
+
+/* yld-analysis: hectares a year */
+.years ol { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(8px, 1.6vw, 22px); --tall: 300px }
+.years li { display: flex; flex-direction: column; justify-content: flex-end }
+.years i { background: var(--blue); flex: none; height: calc(var(--v) * var(--tall)) }
+.years b, .years span { font-size: clamp(14px, 1.3vw, 17px); font-variant-numeric: tabular-nums; line-height: 1; flex: none }
+.years b { padding-bottom: 8px }
+.years span { padding-top: 12px; color: var(--soft); border-top: 1px solid var(--ink) }
+.orbit img { width: 100%; max-width: 620px }
+
+/* DriftSafe */
+.edits { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 72px) }
+.edits svg { width: 100% }
+.edits .kept { fill: var(--blue) }
+.edits .gone { fill: none; stroke: #a4566a; stroke-width: 1 }
+.edits p { margin-top: 18px; font-size: 18px }
+.edits b { display: block; font-size: clamp(26px, 3vw, 40px); line-height: 1.1; letter-spacing: -.03em }
+.lead > h2 + .lead__text { grid-column: 1 / -1; columns: 2; column-gap: clamp(32px, 6vw, 96px); max-width: none }
+.lead > h2 + .lead__text p { break-inside: avoid; margin: 0 }
+.split b { display: block; line-height: 1.3 }
+.split p { margin: 8px 0 14px; line-height: 1.45 }
+.split small { font-size: 15px; color: var(--soft) }
+.split__one, .split__two > div { background: #fff; border-top: 6px solid var(--blue); padding: 18px 20px }
+.split__two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+.split .shut { background: var(--ink); color: #fff; border-color: var(--burgundy) }
+.split .shut small { color: #d5d8ec }
+.split svg { width: 100%; height: 40px; fill: none; stroke: #8b93b4; stroke-width: 2 }
+.split path { vector-effect: non-scaling-stroke }
+
+/* next project */
+.next { background: var(--blue) }
+.next a { display: flex; align-items: center; justify-content: center; gap: clamp(28px, 6vw, 96px); padding: clamp(48px, 6vw, 88px) var(--pad); color: #fff; text-decoration: none; outline-offset: -12px }
+.next .sticker { flex: none; rotate: 2deg }
+.next__text > * { display: block }
+.next strong { font-size: clamp(38px, 5.6vw, 76px); line-height: 1.05; letter-spacing: -.04em; margin: 4px 0 12px }
+.next a:hover strong { text-decoration: underline; text-decoration-thickness: .05em; text-underline-offset: .12em }
+
+@media (max-width: 860px) {
+    .lead, .part, .end { grid-template-columns: minmax(0, 1fr) }
+    .lead { gap: 36px }
+    .lead > h2 + .lead__text { columns: 1 }
+    .lead > h2 + .lead__text p + p { margin-top: 1em }
+p, dd, figcaption { text-wrap: pretty }
+.nb { white-space: nowrap }
+    .facts { grid-template-columns: 1fr; gap: 22px }
+    .facts dd { max-width: 44ch }
+}
+@media (max-width: 700px) {
+    body { font-size: 17px }
+    .top { font-size: 15px; padding-block: 8px }
+    .opener { padding-top: 14px }
+    .opener .sticker { width: 220px; margin-bottom: 30px }
+    .number, .lead__text { font-size: 18px }
+    .ops { gap: 18px }
+    .ops li { grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 16px }
+    .ops svg { grid-row: 2; grid-column: 1 / -1 }
+    .key { gap: 20px }
+    .hang ol { grid-template-columns: 1fr; gap: 8px }
+    .hang li { grid-template: 'a c' auto 'b b' auto / 1fr auto; border-top-width: 0; border-left: 6px solid var(--blue); padding: 12px 14px }
+    .hang span { grid-area: b; padding-top: 2px }
+    .hang em { grid-area: c; border: 0; padding: 0 }
+    .term { font-size: 13px }
+    .years ol { --tall: 220px }
+    .edits { grid-template-columns: 1fr }
+    .split__two { gap: 8px }
+    .split__one, .split__two > div { padding: 14px }
+    .next a { flex-direction: column; text-align: center; gap: 24px }
+    .next .sticker { width: 200px }
+}
+
+/* The sticker travels from "next project" to the top of the next page, in browsers that can. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto }
+    .sticker--uring { view-transition-name: sticker-uring }
+    .sticker--yld { view-transition-name: sticker-yld }
+    .sticker--drift { view-transition-name: sticker-drift }
+}

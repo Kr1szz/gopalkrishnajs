@@ -1,7 +1,7 @@
 /* Draws everything in src/img and the social image, then hands the files to bake.mjs. */
 import { MARGIN, STICKERS } from '../src/lid/catalog';
 import { extent, F0, Renderer, type Body, type Cam } from '../src/lid/renderer';
-import { ART, buildSticker } from './stickers';
+import { ART, buildSticker, SOURCE } from './stickers';
 import { wear } from './wear';
 
 const save = async (path: string, k: HTMLCanvasElement, q = .9, type = 'image/webp') => {
@@ -13,11 +13,12 @@ const shrink = (src: HTMLCanvasElement, w: number) => { const k = canvas(w, Math
 const NO_CALM = new Array(16).fill(0);
 const LIGHT: [number, number] = [-.42, .55];
 const TEX: Record<string, number> = { name: 2000, uring: 1360, yld: 1360 };
-const STILL: Record<string, number> = { name: 1280, uring: 1000, yld: 1000 };
+const STILL: Record<string, number> = { name: 1280, uring: 1000, yld: 1000, slots: 1000, space: 900, visit: 900, rise: 900 };
 
 async function run() {
     if (Object.keys(ART).length !== STICKERS.length) throw new Error('art and catalog disagree');
     await Promise.all(['400 100px Shrikhand', '700 100px Heros'].map(f => document.fonts.load(f, 'Gopal61')));
+    for (const k of ['sringeri-satellite', 'sringeri-monitor']) SOURCE[k] = await createImageBitmap(await (await fetch(`/art/sources/${k}.webp`)).blob());
     const W = wear(2048), W1 = wear(1024);
     for (const k of ['hair', 'scratch'] as const) { await save(`src/img/wear/${k}.webp`, W[k], .72); await save(`src/img/wear/${k}-s.webp`, W1[k], .72); }
 

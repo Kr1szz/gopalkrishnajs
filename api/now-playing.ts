@@ -1,6 +1,6 @@
-/* The track playing now, or the last one played, from Last.fm (Spotify scrobbles there).
-   Needs LASTFM_USER and LASTFM_API_KEY in the Vercel project settings. Whatever goes wrong,
-   the answer is an empty object and the page simply leaves the music line out. */
+/* The track playing now, or the last one played. Asks Spotify when its three SPOTIFY_ variables are
+   set, then ListenBrainz when LISTENBRAINZ_USER is; .env.example says how to get them. Whatever
+   goes wrong, the answer is an empty object and the page simply leaves the live line out. */
 declare const process: { env: Record<string, string | undefined> };
 
 interface NowPlaying { playing: boolean; track: string; artist: string; url: string; playedAt: string | null }
@@ -8,25 +8,70 @@ interface NowPlaying { playing: boolean; track: string; artist: string; url: str
 const text = (v: unknown) => typeof v === 'string' ? v.trim().slice(0, 300) : '';
 const link = (v: unknown) => { try { const u = new URL(text(v)); return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : ''; } catch { return ''; } };
 
-async function latest(): Promise<NowPlaying | Record<string, never>> {
-    const { LASTFM_USER: user, LASTFM_API_KEY: key } = process.env;
-    if (!user || !key) return {};
-    try {
-        const query = new URLSearchParams({ method: 'user.getrecenttracks', user, api_key: key, limit: '1', format: 'json' });
-        const res = await fetch(`https://ws.audioscrobbler.com/2.0/?${query}`, { signal: AbortSignal.timeout(4000) });
-        if (!res.ok) return {};
-        const found = (await res.json())?.recenttracks?.track;
-        // one track can arrive as a bare object, and a playing track comes on top of the limit
-        const t = Array.isArray(found) ? found[0] : found;
-        const track = text(t?.name);
-        if (!track) return {};
-        const playing = t['@attr']?.nowplaying === 'true', at = Number(t.date?.uts);
-        return { playing, track, artist: text(t.artist?.['#text'] ?? t.artist?.name), url: link(t.url), playedAt: !playing && at > 0 ? new Date(at * 1000).toISOString() : null };
-    } catch {
-        return {};      // never log the error: the request URL holds the key
-    }
+const LIMIT = 6000;     // for the whole answer; the page itself gives up after 8 seconds
+
+/* Kept while the function stays warm. An access token lasts an hour, the refresh token 180 days. */
+let pass = { token: '', until: 0 }, quietUntil = 0;
+
+async function spotifyPass(signal: AbortSignal) {
+    const { SPOTIFY_CLIENT_ID: id, SPOTIFY_CLIENT_SECRET: secret, SPOTIFY_REFRESH_TOKEN: refresh } = process.env;
+    if (!id?.trim() || !secret?.trim() || !refresh?.trim()) return '';
+    if (Date.now() < pass.until) return pass.token;
+    const res = await fetch('https://accounts.spotify.com/api/token', {
+        method: 'POST', signal,
+        headers: { Authorization: `Basic ${btoa(`${id.trim()}:${secret.trim()}`)}` },
+        body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refresh.trim() }),
+    });
+    if (!res.ok) { console.warn(`Spotify refused the sign-in (${res.status}). SPOTIFY_REFRESH_TOKEN may need renewing.`); return ''; }
+    const got = await res.json(), token = typeof got?.access_token === 'string' ? got.access_token : '';
+    if (token) pass = { token, until: Date.now() + (Number(got.expires_in) || 0) * 1000 - 60_000 };
+    return token;
+}
+
+async function spotify(signal: AbortSignal): Promise<NowPlaying | undefined> {
+    if (Date.now() < quietUntil) return;
+    const token = await spotifyPass(signal);
+    if (!token) return;
+    const ask = async (what: string) => {
+        const res = await fetch(`https://api.spotify.com/v1/me/player/${what}`, { signal, headers: { Authorization: `Bearer ${token}` } });
+        if (res.status === 401) pass = { token: '', until: 0 };
+        if (res.status === 429) quietUntil = Date.now() + (Number(res.headers.get('Retry-After')) || 3600) * 1000;
+        return res.status === 200 ? res.json() : undefined;     // 204 is nothing playing
+    };
+    const shape = (t: any, playing: boolean, at: unknown): NowPlaying | undefined => {
+        const track = text(t?.name), when = Date.parse(text(at));
+        if (!track) return;
+        const artist = Array.isArray(t.artists) ? t.artists.map((a: any) => text(a?.name)).filter(Boolean).join(', ') : '';
+        return { playing, track, artist, url: link(t.external_urls?.spotify), playedAt: when > 0 ? new Date(when).toISOString() : null };
+    };
+    const now = await ask('currently-playing').catch(() => undefined);
+    const found = now?.is_playing === true ? shape(now.item, true, null) : undefined;
+    if (found || Date.now() < quietUntil) return found;
+    const last = (await ask('recently-played?limit=1'))?.items?.[0];
+    return shape(last?.track, false, last?.played_at);
+}
+
+async function listen(user: string, what: string, signal: AbortSignal) {
+    const res = await fetch(`https://api.listenbrainz.org/1/user/${encodeURIComponent(user)}/${what}`, { signal });
+    return res.ok ? (await res.json())?.payload?.listens?.[0] : undefined;
+}
+
+async function listenBrainz(signal: AbortSignal): Promise<NowPlaying | undefined> {
+    const user = process.env.LISTENBRAINZ_USER?.trim();
+    if (!user) return;
+    const [now, last] = await Promise.all(['playing-now', 'listens?count=1'].map(what => listen(user, what, signal).catch(() => undefined)));
+    const found = now ?? last, meta = found?.track_metadata, info = meta?.additional_info, track = text(meta?.track_name);
+    if (!track) return;
+    const at = Number(found.listened_at), id = text(info?.recording_mbid ?? meta.mbid_mapping?.recording_mbid);
+    return {
+        playing: !!now, track, artist: text(meta.artist_name),
+        url: link(info?.spotify_id) || link(info?.origin_url) || (id ? link(`https://musicbrainz.org/recording/${id}`) : ''),
+        playedAt: !now && at > 0 ? new Date(at * 1000).toISOString() : null,
+    };
 }
 
 export async function GET() {
-    return Response.json(await latest(), { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=30, stale-while-revalidate=30' } });
+    const signal = AbortSignal.timeout(LIMIT);
+    const found = await spotify(signal).catch(() => undefined) ?? await listenBrainz(signal).catch(() => undefined);
+    return Response.json(found ?? {}, { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=30, stale-while-revalidate=30' } });
 }

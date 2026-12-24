@@ -20,63 +20,38 @@ function arcText(c:C,str:string,cx:number,cy:number,r:number,mid:number,sp=0,inw
   [...str].forEach((ch,i)=>{const h=ws[i]/2/r;a+=inward?-h:h;c.save();c.translate(cx+Math.cos(a)*r,cy+Math.sin(a)*r);
     c.rotate(a+(inward?-Math.PI/2:Math.PI/2));c.fillText(ch,0,0);c.restore();a+=inward?-h:h});
 }
+/** Pictures some stickers are cut from; bake.ts loads them first. */
+export const SOURCE:Record<string,ImageBitmap>={};
+/** Persistent decline, % of mapped arecanut, monthly from December 2020 to November 2026 (yld-analysis, monthly_raster_summary.csv). null: no clear image. */
+const DECLINE:Record<string,(number|null)[]>={"Sringeri":[1.66,1.75,1.72,1.83,1.84,1.84,1.83,1.83,1.83,1.79,1.82,1.75,1.71,1.72,1.71,1.73,1.78,1.83,1.79,1.79,1.79,1.82,1.74,1.68,1.63,1.61,1.7,1.78,2.0,2.2,2.26,2.26,2.26,2.4,2.43,2.48,2.58,2.63,2.77,2.77,2.91,2.95,3.1,3.1,3.1,3.23,3.18,3.29,3.45,3.42,3.64,3.63,3.5,3.46,3.58,3.58,3.58,3.55,3.55,3.53,3.63,3.77,3.9,4.04,4.09,4.22,4.04,4.04,4.04,3.8,3.84,3.78],"Sulya":[1.48,1.55,1.62,1.71,1.79,1.73,1.78,1.78,1.78,1.74,1.67,1.61,1.56,1.57,1.59,1.6,1.65,1.61,1.63,1.63,1.63,1.65,1.67,1.57,1.54,1.54,1.65,1.77,1.98,2.21,2.18,2.18,2.18,2.31,2.43,2.56,2.78,2.76,2.89,3.0,3.19,3.46,3.53,3.53,3.53,3.66,3.5,3.68,3.77,3.74,3.81,3.69,3.69,3.65,3.85,3.85,3.85,3.78,3.72,3.67,3.62,3.59,3.61,3.65,3.65,3.74,3.6,3.6,3.6,3.5,3.69,3.57],"Koppa":[2.17,2.31,2.32,2.42,2.46,2.44,2.44,2.44,2.44,2.42,2.36,2.35,2.33,2.31,2.23,2.23,2.2,2.18,2.11,2.11,2.11,2.25,2.25,2.25,2.15,2.09,2.07,2.09,2.22,2.43,2.45,2.45,2.45,2.57,2.59,2.61,2.67,2.78,3.0,3.06,3.18,3.43,3.65,3.65,3.65,3.64,3.62,3.74,3.92,3.9,4.03,4.0,3.91,3.9,4.04,4.04,4.04,4.05,4.04,4.03,4.09,4.06,4.12,4.16,4.21,4.33,4.18,4.18,4.18,4.1,4.11,4.09],"Tirthahalli":[2.28,2.55,2.71,2.94,3.05,3.07,3.02,3.02,3.02,3.03,2.91,2.82,2.87,2.93,2.93,2.94,2.9,2.87,2.85,2.85,2.85,2.95,2.95,2.93,2.9,2.85,2.88,2.92,2.99,3.19,3.31,3.31,3.31,3.41,3.46,3.57,3.64,3.67,3.77,3.82,3.97,4.12,4.35,4.35,4.35,4.33,4.28,4.31,4.4,4.38,4.45,4.47,4.36,4.32,4.45,4.45,4.45,4.5,4.43,4.34,4.35,4.24,4.21,4.23,4.22,4.35,4.12,4.12,4.12,4.11,4.12,4.09]};
 export const ART:Record<string,{w:number;h:number;border:number;draw(c:C):void}>={
 /* ---- name ---- */
 name:{w:2060,h:1080,border:32,draw(c){
-  const L=[['Gopal',-790,-50,440],['krishna',-880,330,440]] as [string,number,number,number][],W=2060,H=1080;
-  const place=(k:C)=>{k.translate(1000,560);k.rotate(-.07);k.textAlign='left';k.textBaseline='alphabetic'};
-  const each=(k:C,f:(t:string,x:number,y:number,s:number)=>void)=>L.forEach(([t,x,y,s])=>{k.font=`400 ${s}px Shrikhand`;f(t,x,y,s)});
-  c.save();place(c);c.lineJoin='round';
-  c.fillStyle=c.strokeStyle=INK;c.lineWidth=36;
-  for(let i=30;i>=0;i-=2)each(c,(t,x,y)=>{c.strokeText(t,x+i,y+i);c.fillText(t,x+i,y+i)});
-  each(c,(t,x,y)=>{c.fillStyle=MARI;c.fillText(t,x,y)});c.restore();
-  // split shade: the lower part of each line a step hotter, clipped to the letters
-  const g=document.createElement('canvas');g.width=W;g.height=H;const h=g.getContext('2d')!;
-  h.save();place(h);each(h,(t,x,y)=>h.fillText(t,x,y));h.globalCompositeOperation='source-in';h.fillStyle='#ff861a';
-  h.fillRect(-1200,-700,2400,1500);h.restore();
-  // keep only the shaded band
-  const b=document.createElement('canvas');b.width=W;b.height=H;const d=b.getContext('2d')!;d.save();place(d);
-  d.beginPath();L.forEach(([,,y,s],i)=>{d.moveTo(-1000,y-s*.17);for(let q=-1000;q<=1000;q+=20)d.lineTo(q,y-s*.17+Math.sin(q*.011+y)*13);d.lineTo(1000,y+(i?170:112));d.lineTo(-1000,y+(i?170:112));d.closePath()});d.clip();
-  d.setTransform(1,0,0,1,0,0);d.drawImage(g,0,0);d.restore();c.drawImage(b,0,0);
-  c.save();place(c);c.letterSpacing='0px';c.font='400 440px Shrikhand';c.translate(-790+c.measureText('Gopal').width+178,-215);c.rotate(.15);
-  circ(c,14,14,176,INK);circ(c,0,0,176,INK);circ(c,0,0,156,RED);
-  c.fillStyle=PAPER;font(c,900,'expanded',158);c.textAlign='center';c.fillText('JS',0,56);c.restore();
+  const L:[string,number,number][]=[['Gopal',-880,-50],['krishna',-880,330]];
+  c.save();c.translate(1000,560);c.rotate(-.07);c.textAlign='left';c.textBaseline='alphabetic';c.lineJoin='round';
+  c.font='700 470px Heros';c.letterSpacing='-14px';
+  // one flat navy backing, then plain white letters
+  c.fillStyle=c.strokeStyle=INK;c.lineWidth=104;L.forEach(([t,x,y])=>{c.strokeText(t,x,y);c.fillText(t,x,y)});
+  rr(c,462,-398,330,290,52,INK);
+  c.fillStyle=PAPER;L.forEach(([t,x,y])=>c.fillText(t,x,y));
+  rr(c,500,-360,254,214,26,MINT);c.fillStyle=INK;c.textAlign='center';c.letterSpacing='-5px';c.font='700 168px Heros';c.fillText('JS',625,-193);
+  c.restore();
 }},
-/* ---- uring-policy: 65 slots, 61 shut ---- */
+/* ---- uring-policy: a panel of 65 switches, 61 shut ---- */
 uring:{w:1400,h:1400,border:34,draw(c){
-  const X=700,Y=700;
-  // toothed outline: one tooth per slot
-  c.fillStyle=INK;c.beginPath();
-  for(let i=0;i<65*4;i++){const a=i/260*TAU-Math.PI/2-TAU/130,r=(i%4<2)?632:612;c.lineTo(X+Math.cos(a)*r,Y+Math.sin(a)*r)}c.fill();
-  circ(c,X,Y,596,MARI);
-  const open=new Set([14,19,46,51]);
+  const x0=110,y0=150,W=1180,H=1100;
+  rr(c,x0,y0,W,H,64,INK);
+  c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=PAPER;font(c,900,'normal',172);c.fillText('uring-policy',x0+64,y0+196);
+  c.fillStyle='#b9bbe0';font(c,700,'normal',58);c.fillText('least privilege for io_uring',x0+68,y0+282);
+  const open=new Set([14,19,46,51]),px=(W-136)/13;
   for(let i=0;i<65;i++){
-    const a=i/65*TAU-Math.PI/2;c.save();c.translate(X,Y);c.rotate(a+Math.PI/2);
-    if(open.has(i)){
-      // channel straight through to the core
-      c.fillStyle=PAPER;c.strokeStyle=INK;c.lineWidth=7;rr(c,-21,-584,42,262,[21,21,0,0]);c.fill();c.stroke();
-      c.fillStyle=GREEN;c.beginPath();c.moveTo(-15,-420);c.lineTo(15,-420);c.lineTo(0,-376);c.fill();c.fillRect(-5,-552,10,136);
-    }else{
-      rr(c,-20,-576,40,128,8,INK);rr(c,-14,-570,28,116,4,RED);
-      c.fillStyle=PAPER;c.fillRect(-14,-522,28,15);   // the bar across the slot
-      circ(c,0,-468,4.5,INK);
-    }
-    c.restore();
+    const x=x0+68+(i%13)*px+8,y=y0+344+Math.floor(i/13)*112,w=px-16,on=open.has(i);
+    rr(c,x,y,w,92,16,on?MINT:'#34336a');
+    // the lever: up is open, down is shut
+    rr(c,x+11,on?y+11:y+49,w-22,32,8,on?INK:'#6f70ab');
   }
-  // lettering ring
-  c.strokeStyle=INK;c.lineWidth=7;circ(c,X,Y,428);c.save();c.setLineDash([]);c.restore();
-  circ(c,X,Y,326,INK);circ(c,X,Y,312,PAPER);
-  c.fillStyle=INK;font(c,900,'expanded',74);c.textBaseline='middle';
-  arcText(c,'uring-policy',X,Y,376,-Math.PI/2,1);
-  font(c,800,'semi-expanded',37);arcText(c,'least privilege for io_uring',X,Y,376,Math.PI/2,2,true);
-  // core
-  c.save();circ(c,X,Y,312);c.clip();
-  c.fillStyle=RED;c.fillRect(380,380,640,392);
-  c.fillStyle=INK;c.fillRect(380,770,640,12);c.restore();
-  c.textAlign='center';c.textBaseline='alphabetic';
-  c.fillStyle=PAPER;font(c,900,'normal',318);c.fillText('61',X-6,Y-8);
-  c.fillStyle=PAPER;font(c,900,'expanded',47);c.fillText('SHUT',X,Y+53);
-  c.fillStyle=INK;font(c,900,'normal',128);c.fillText('4',X-92,Y+203);font(c,800,'expanded',50);c.fillText('OPEN',X+52,Y+196);
+  c.fillStyle='#b9bbe0';font(c,700,'normal',76);c.fillText('61 shut',x0+68,y0+1024);
+  c.fillStyle=MINT;c.textAlign='right';c.fillText('4 open',x0+W-68,y0+1024);
 }},
 /* ---- yld-analysis: false-colour tile with a yellowing areca frond ---- */
 yld:{w:1400,h:1400,border:34,draw(c){
@@ -147,7 +122,7 @@ cmd:{w:900,h:960,border:26,draw(c){
   c.fillStyle=INK;for(const s of[-1,1]){c.beginPath();c.moveTo(X+s*20,620);c.lineTo(X+s*290,560);c.lineTo(X+s*330,930);c.lineTo(X+s*190,850);c.lineTo(X+s*80,930);c.fill()}
   c.fillStyle=RED;for(const s of[-1,1]){c.beginPath();c.moveTo(X+s*36,620);c.lineTo(X+s*270,560);c.lineTo(X+s*304,888);c.lineTo(X+s*188,824);c.lineTo(X+s*88,892);c.fill()}
   const ros=(r1:number,r2:number,f:string)=>{c.fillStyle=f;c.beginPath();for(let i=0;i<=360;i++){const a=i/360*TAU,r=r1+Math.sin(a*22)*r2;c.lineTo(X+Math.cos(a)*r,Y+Math.sin(a)*r)}c.fill()};
-  ros(356,16,INK);ros(336,16,MARI);circ(c,X,Y,268,INK);circ(c,X,Y,252,'#2f7fd1');
+  ros(356,16,INK);ros(336,16,'#c9d6f7');circ(c,X,Y,268,INK);circ(c,X,Y,252,'#2f7fd1');
   c.save();circ(c,X,Y,252);c.clip();
   c.translate(X,Y);c.rotate(-.35);
   c.strokeStyle='#bfe2ff';c.lineWidth=5;for(let i=1;i<6;i++){c.beginPath();c.ellipse(0,0,252*Math.sin(i/6*Math.PI/2),252,0,0,TAU);c.stroke()}c.beginPath();c.moveTo(0,-252);c.lineTo(0,252);c.stroke();
@@ -197,7 +172,7 @@ onion:{w:1300,h:1400,border:32,draw(c){
   // roots
   c.strokeStyle=INK;c.lineWidth=13;for(let i=-5;i<=5;i++){c.beginPath();c.moveTo(X+i*13,Y+392);c.quadraticCurveTo(X+i*24,Y+440,X+i*34+(i%2?14:-10),Y+476-Math.abs(i)*9);c.stroke()}
   // plate
-  c.save();c.translate(X,Y+430);c.rotate(-.045);rr(c,-560,-118,1120,236,26,INK);rr(c,-538,-96,1076,192,12,MARI);
+  c.save();c.translate(X,Y+430);c.rotate(-.045);rr(c,-560,-118,1120,236,26,INK);rr(c,-538,-96,1076,192,12,PAPER);
   c.fillStyle=INK;c.textAlign='center';c.textBaseline='middle';font(c,900,'expanded',158);c.fillText('Toralizer',0,10);c.restore();
   c.save();c.translate(X+16,Y+590);c.rotate(-.045);rr(c,-366,-56,732,112,16,INK);c.fillStyle=PAPER;c.textAlign='center';c.textBaseline='middle';font(c,800,'semi-expanded',52);c.fillText('SOCKS5 or nothing',0,4);c.restore();
 }},
@@ -346,9 +321,54 @@ drift:{w:1400,h:1330,border:32,draw(c){
   };
   sheet(1010,560,.24,PINK,false);sheet(752,508,.05,PAPER,false);sheet(470,560,-.15,'#ffe27a',true);
   // plate
-  c.save();c.translate(700,1070);c.rotate(-.04);rr(c,-590,-120,1180,240,26,INK);rr(c,-568,-98,1136,196,12,MARI);
+  c.save();c.translate(700,1070);c.rotate(-.04);rr(c,-590,-120,1180,240,26,INK);rr(c,-568,-98,1136,196,12,MINT);
   c.fillStyle=INK;c.textAlign='center';c.textBaseline='middle';font(c,900,'expanded',172);c.fillText('DriftSafe',0,10);c.restore();
   c.save();c.translate(712,1224);c.rotate(-.04);rr(c,-420,-56,840,112,16,INK);c.fillStyle=PAPER;c.textAlign='center';c.textBaseline='middle';font(c,800,'semi-expanded',54);c.fillText('edit now, sync later',0,4);c.restore();
+}},
+/* ---- results: real outputs of the two big projects ----
+   The maps are cut from the project's own figures (art/sources); the numbers are its recorded results. */
+slots:{w:1760,h:1010,border:34,draw(c){
+  rr(c,0,0,1760,850,46,INK);rr(c,22,22,1716,806,28,PAPER);
+  const rows:[string,number[],string][]=[['fio',[22,23],'96.9%'],['PostgreSQL',[1,22],'96.9%'],['plocate',[1],'98.5%'],['tokio-echo',[13,22,23],'95.4%'],['echo_server',[13,26,27],'95.4%'],['ucp',[3,18,22,23],'93.8%']];
+  c.textBaseline='middle';
+  rows.forEach(([n,on,pc],j)=>{const y=100+j*112;c.textAlign='left';c.fillStyle=INK;font(c,800,'normal',56);c.fillText(n,66,y+4);
+    for(let i=0;i<65;i++){const a=on.includes(i),x=424+i*16.4;if(a){rr(c,x-4,y-46,20,92,5,INK);rr(c,x,y-42,12,84,3,GREEN)}else rr(c,x,y-32,12,64,3,'#f3a79d')}
+    c.textAlign='right';c.fillStyle=INK;font(c,900,'normal',58);c.fillText(pc,1702,y+4)});
+  c.save();c.translate(880,860);c.rotate(-.018);rr(c,-690,-116,1380,232,26,INK);rr(c,-668,-94,1336,188,12,MINT);
+  c.textAlign='center';c.fillStyle=INK;font(c,900,'expanded',100);c.fillText('of 65 ways in, refused',0,8);c.restore();
+}},
+ops:{w:1240,h:1060,border:34,draw(c){
+  rr(c,0,0,1240,900,50,INK);rr(c,0,0,1240,120,[50,50,0,0],'#2c2a55');[RED,MARI,GREEN].forEach((f,i)=>circ(c,74+i*62,60,20,f));
+  c.textBaseline='middle';c.textAlign='left';c.fillStyle='#c9cbe4';font(c,700,'normal',46);c.fillText('uring-policy profile ucp',276,64);
+  ([['READ',160],['WRITE',160],['OPENAT',2],['FSYNC',1]] as [string,number][]).forEach(([n,v],j)=>{const y=218+j*140;c.fillStyle=PAPER;font(c,800,'normal',72);c.textAlign='left';c.fillText(n,64,y);
+    const w=Math.max(9,v/160*560);rr(c,410,y-42,w,84,Math.min(12,w/2),j<2?MINT:MARI);c.fillStyle=PAPER;c.textAlign='left';c.fillText(String(v),410+w+26,y+2)});
+  c.save();c.translate(620,900);c.rotate(-.03);rr(c,-560,-122,1120,244,26,INK);rr(c,-538,-100,1076,200,12,MINT);c.textAlign='center';c.fillStyle=INK;font(c,900,'expanded',112);c.fillText('needs only four',0,8);c.restore();
+}},
+denied:{w:1240,h:900,border:34,draw(c){
+  rr(c,20,90,1200,720,50,INK);rr(c,20,90,1200,120,[50,50,0,0],'#2c2a55');[RED,MARI,GREEN].forEach((f,i)=>circ(c,94+i*62,150,20,f));
+  c.textBaseline='middle';c.textAlign='left';c.fillStyle='#c9cbe4';font(c,700,'normal',46);c.fillText('echo_server, under ucp’s policy',296,154);
+  c.fillStyle=PAPER;font(c,700,'normal',60);c.fillText('listening on 127.0.0.1:7777',80,290);c.fillStyle='#ff9c8f';c.fillText('accept: Permission denied',80,746);
+  c.save();c.translate(620,508);c.rotate(-.11);rr(c,-600,-150,1200,300,34,INK);rr(c,-574,-124,1148,248,20,RED);c.strokeStyle=PAPER;c.lineWidth=9;rr(c,-548,-98,1096,196,12);c.stroke();
+  c.textAlign='center';c.fillStyle=PAPER;font(c,900,'expanded',150);c.fillText('DENIED',0,10);c.restore();
+}},
+space:{w:1200,h:1440,border:34,draw(c){
+  c.drawImage(SOURCE['sringeri-satellite'],60,20,1080,1080*1093/1000);
+  c.save();c.translate(560,1300);c.rotate(-.035);rr(c,-560,-116,1120,232,26,INK);rr(c,-538,-94,1076,188,12,MINT);c.textAlign='center';c.textBaseline='middle';c.fillStyle=INK;font(c,900,'expanded',98);c.fillText('Sringeri from orbit',0,8);c.restore();
+}},
+visit:{w:1200,h:1440,border:34,draw(c){
+  c.drawImage(SOURCE['sringeri-monitor'],60,20,1080,1080*1311/1200);
+  c.save();c.translate(560,1296);c.rotate(.03);rr(c,-560,-116,1120,232,26,INK);rr(c,-538,-94,1076,188,12,RED);c.textAlign='center';c.textBaseline='middle';c.fillStyle=PAPER;font(c,900,'expanded',98);c.fillText('visit these 20 first',0,8);c.restore();
+}},
+rise:{w:1600,h:1190,border:34,draw(c){
+  rr(c,0,0,1600,1010,50,INK);const X=(i:number)=>130+i*(1040/71),Y=(v:number)=>850-v*158;
+  c.textBaseline='middle';c.lineJoin=c.lineCap='round';
+  for(let v=0;v<=5;v++){c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=v?4:7;c.beginPath();c.moveTo(130,Y(v));c.lineTo(1190,Y(v));c.stroke();c.fillStyle='#c9cbe4';c.textAlign='right';font(c,700,'normal',46);c.fillText(`${v}%`,112,Y(v)+2)}
+  c.textAlign='center';for(let y=2021;y<=2026;y++)c.fillText(String(y),X(1+(y-2021)*12+5),902);
+  const end:Record<string,number>={Koppa:3.0,Tirthahalli:0,Sringeri:0,Sulya:0},at=[4.62,4.18,3.74,3.3];
+  Object.entries(DECLINE).forEach(([n,d])=>{c.strokeStyle={Sringeri:RED,Sulya:PINK,Koppa:MINT,Tirthahalli:MARI}[n]!;c.lineWidth=17;c.beginPath();let pen=false;
+    d.forEach((v,i)=>{if(v===null){return}if(pen)c.lineTo(X(i),Y(v));else c.moveTo(X(i),Y(v));pen=true});c.stroke();end[n]=d.filter(v=>v!==null).at(-1)!});
+  Object.entries(end).sort((a,b)=>b[1]-a[1]).forEach(([n,v],i)=>{c.textAlign='left';c.fillStyle={Sringeri:'#ff7a6b',Sulya:PINK,Koppa:MINT,Tirthahalli:MARI}[n]!;font(c,900,'normal',52);c.fillText(`${n} ${v.toFixed(1)}%`,1206,Y(at[i]))});
+  c.save();c.translate(700,1056);c.rotate(-.022);rr(c,-620,-112,1240,224,26,INK);rr(c,-598,-90,1196,180,12,PAPER);c.textAlign='center';c.fillStyle=INK;font(c,900,'expanded',82);c.fillText('lasting decline, by taluk',0,8);c.restore();
 }},
 /* ---- bumper strip ---- */
 roles:{w:1330,h:360,border:0,draw(c){
@@ -364,7 +384,8 @@ tag:{w:1000,h:520,border:0,draw(c){
   c.fillStyle=INK;c.textAlign='left';c.textBaseline='alphabetic';font(c,900,'expanded',74);c.fillText('Bangalore',84,146);font(c,700,'normal',43);c.fillText('Property of Gopalkrishna JS. India, IST.',84,214);
   let x=84;while(x<900){const w=4+R()*13;c.fillRect(x,254,w,128);x+=w+5+R()*13}
   font(c,700,'semi-expanded',42);c.fillText('gopalkrishnajs@proton.me',84,440);
-}}};
+}},
+};
 export function buildSticker(id:string,scale:number){
   const A=ART[id],pad=70,W=Math.round((A.w+pad*2)*scale),H=Math.round((A.h+pad*2)*scale);
   const mk=()=>{const k=document.createElement('canvas');k.width=W;k.height=H;return k};

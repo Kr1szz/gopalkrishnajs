@@ -12,6 +12,8 @@ export interface Spec {
     peel: [number, number];
     /** on wide screens too, sit where the page puts it instead of at x, y */
     anchored?: true;
+    /** on wide screens, sits in the spot of this stop, where the page puts it, and is only there around that stop */
+    stop?: string;
     /** section a click opens */
     goes?: string;
 }
@@ -31,6 +33,12 @@ export const STICKERS: Spec[] = [
     { id: 'uring', label: 'uring-policy', x: 10.2, y: -6.1, w: 6.6, rot: -.07, peel: [50, .098], goes: 'uring' },
     { id: 'yld', label: 'yld-analysis', x: 3.8, y: -7.75, w: 6.6, rot: .06, peel: [52, .1], goes: 'yld' },
     { id: 'drift', label: 'DriftSafe', x: -7.6, y: -1.45, w: 3.4, rot: .1, peel: [40, .06], goes: 'driftsafe' },
+    { id: 'slots', label: '65 ways in, refused', x: 0, y: -80, w: 6, rot: .02, peel: [35, .06], stop: 'uring-out' },
+    { id: 'ops', label: 'Needs only four', x: 0, y: -80, w: 4, rot: -.04, peel: [150, .07], stop: 'uring-out' },
+    { id: 'denied', label: 'Denied', x: 0, y: -80, w: 4, rot: .05, peel: [30, .08], stop: 'uring-out' },
+    { id: 'space', label: 'Sringeri from orbit', x: 0, y: -80, w: 4, rot: .04, peel: [215, .05], stop: 'yld-out' },
+    { id: 'visit', label: 'Visit these 20 first', x: 0, y: -80, w: 4, rot: -.04, peel: [215, .05], stop: 'yld-out' },
+    { id: 'rise', label: 'Lasting decline, by taluk', x: 0, y: -80, w: 5, rot: .025, peel: [40, .06], stop: 'yld-out' },
     { id: 'name', label: 'Gopalkrishna JS', x: 0, y: 0, w: 10.8, rot: 0, peel: [196, .028] },
 ];
 

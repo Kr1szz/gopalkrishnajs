@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>yld-analysis, crop disease risk from satellites | Gopalkrishna JS</title>
+    <meta name="description" content="Satellite maps of 110,905 ha of arecanut in Karnataka, tracking which gardens keep getting worse so people know where to look for Yellow Leaf Disease first. A proxy, not confirmed disease.">
+    <meta name="author" content="Gopalkrishna JS">
+    <meta name="theme-color" content="#1a3da8">
+    <link rel="canonical" href="https://gopalkrishnajs.vercel.app/work/yld-analysis/">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://gopalkrishnajs.vercel.app/work/yld-analysis/">
+    <meta property="og:title" content="yld-analysis, crop disease risk from satellites | Gopalkrishna JS">
+    <meta property="og:description" content="Satellite maps of 110,905 ha of arecanut in Karnataka, tracking which gardens keep getting worse so people know where to look for Yellow Leaf Disease first. A proxy, not confirmed disease.">
+    <meta property="og:image" content="https://gopalkrishnajs.vercel.app/og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A royal blue cutting mat covered in stickers. The biggest says Gopalkrishna JS.">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+    <link rel="icon" href="/favicon.png?v=3" type="image/png" sizes="256x256">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+    <link rel="stylesheet" href="/src/work/work.css">
+</head>
+
+<body>
+    <a class="skip" href="#story">Skip to the story</a>
+    <header class="top">
+        <a href="/"><svg class="arrow" viewBox="0 0 20 14" aria-hidden="true"><path d="M19 7H2M8 1 2 7l6 6"/></svg><span>the board</span></a>
+        <a class="top__name" href="/">Gopalkrishna JS</a>
+        <a href="mailto:gopalkrishnajs@proton.me">email me</a>
+    </header>
+
+    <main>
+        <section class="opener">
+            <h1 class="sticker sticker--yld"><img src="/src/img/still/yld.webp" width="1000" height="1000" alt="yld-analysis" fetchpriority="high"></h1>
+            <figure class="plate plate--map">
+                <picture>
+                    <source media="(max-width: 700px)" srcset="/src/work/img/monitor-map.webp" width="1140" height="1158">
+                    <img src="/proof/yld-monitor.webp" width="1800" height="1408" alt="Map of Sringeri taluk, November 2026. Arecanut gardens are green where healthy, amber where stressed and red in decline. Circles mark the 20 gardens to visit first.">
+                </picture>
+                <figcaption>Sringeri, November 2026. Green is healthy, amber stressed, red in decline. Circles mark the 20 gardens to visit first. A satellite proxy, not field-verified. <a href="/proof/yld-monitor.webp">See the full map</a></figcaption>
+            </figure>
+        </section>
+
+        <section class="lead" id="story">
+            <h2>Ranking declining arecanut gardens from space, so people know where to walk first.</h2>
+            <p class="number"><b>4,698 ha</b> in persistent YLD-like decline in 2026, up from 2,816 ha in 2021. A satellite proxy, not confirmed disease</p>
+            <div class="lead__text">
+                <p>Yellow Leaf Disease (YLD) can halve an arecanut garden’s yield within three years. Today people find it by walking, a few gardens at a time.</p>
+                <p>I mapped 110,905 ha of arecanut across Sringeri, Sulya, Koppa and Tirthahalli, 2018 to 2026, and tracked which gardens keep getting worse. A monthly monitor ranks them for field visits.</p>
+            </div>
+            <dl class="facts">
+                <div><dt>10 m</dt><dd>Sentinel-2 pixels, measured with 15 vegetation indices</dd></div>
+                <div><dt>Kappa 0.86–0.93</dt><dd>for the arecanut map, against rule-based labels. That is not field accuracy</dd></div>
+                <div><dt>100+ tests</dt><dd>run in GitHub Actions. One command runs the whole pipeline</dd></div>
+            </dl>
+        </section>
+
+        <section class="part part--tint" aria-labelledby="h-rise">
+            <div class="part__text">
+                <h2 id="h-rise">The decline, year by year</h2>
+                <p>The area in persistent decline jumped in 2023 and 2024, then levelled off.</p>
+                <p>Persistent means a spot looked suspect in at least half of its clear months over two years. It shows where to look. It does not say why.</p>
+            </div>
+            <figure class="years">
+                <ol>
+                    <li><b>2,816</b><i style="--v:0.5829"></i><span>2021</span></li>
+                    <li><b>2,842</b><i style="--v:0.5883"></i><span>2022</span></li>
+                    <li><b>3,667</b><i style="--v:0.7591"></i><span>2023</span></li>
+                    <li><b>4,724</b><i style="--v:0.9779"></i><span>2024</span></li>
+                    <li><b>4,831</b><i style="--v:1.0000"></i><span>2025</span></li>
+                    <li><b>4,698</b><i style="--v:0.9725"></i><span>2026</span></li>
+                </ol>
+                <figcaption>Hectares in persistent decline each November, all four taluks. <a href="/proof/yld-decline.webp">See the share for each taluk, month by month</a></figcaption>
+            </figure>
+        </section>
+
+        <section class="part" aria-labelledby="h-orbit">
+            <div class="part__text">
+                <h2 id="h-orbit">What the satellite sees</h2>
+                <p>This is Sringeri in false colour, January to April 2026. Healthy plants reflect a lot of near-infrared light, so they show as red.</p>
+                <p>The black line is the edge of the taluk.</p>
+            </div>
+            <figure class="orbit">
+                <img src="/proof/yld-satellite.webp" width="900" height="983" alt="False colour satellite image of Sringeri taluk. Most of the land is deep red, with green ridges in the south and pale blue patches in the north." loading="lazy">
+                <figcaption>Contains modified Copernicus Sentinel data.</figcaption>
+            </figure>
+        </section>
+
+        <section class="part" aria-labelledby="h-no">
+            <div class="part__text">
+                <h2 id="h-no">What didn’t work</h2>
+            </div>
+            <div class="plain">
+                <p class="plain__big">Rainfall forecasts added no measurable skill, so I kept the simpler satellite-only model.</p>
+                <p>I tested them with spatially blocked cross-validation and significance tests. An earlier result looked good, but it came from one lucky split and did not hold up.</p>
+                <p>Predicting risk for a single garden is still weak: kappa 0.22 on 95 points with proxy labels. What’s missing is labels checked in the field.</p>
+            </div>
+        </section>
+
+        <section class="end" aria-labelledby="h-status">
+            <h2 id="h-status">Where it stands</h2>
+            <div>
+                <p>Built during my Center of Excellence internship, RVCE-Boston, August to December 2026, with RRSC-South and CPCRI.</p>
+                <p>Python, scikit-learn, QGIS, Docker.</p>
+                <p><a href="https://github.com/Kr1szz/yld-analysis">Read the code on GitHub</a></p>
+            </div>
+        </section>
+    </main>
+
+    <nav class="next" aria-label="Next project">
+        <a href="/work/driftsafe/">
+            <span class="sticker sticker--drift"><img src="/src/img/still/drift.webp" width="680" height="653" alt="" loading="lazy"></span>
+            <span class="next__text"><span>Next project</span><strong>DriftSafe</strong><span>Encrypted records you can edit offline</span></span>
+        </a>
+    </nav>
+</body>
+
+</html>

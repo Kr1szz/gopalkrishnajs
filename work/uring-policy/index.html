@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>uring-policy, least-privilege io_uring for Linux | Gopalkrishna JS</title>
+    <meta name="description" content="A sandbox for io_uring that lets each Linux program keep the few kernel operations it uses and refuses the rest. 93.8 to 98.5% of 65 operations refused across 6 applications.">
+    <meta name="author" content="Gopalkrishna JS">
+    <meta name="theme-color" content="#1a3da8">
+    <link rel="canonical" href="https://gopalkrishnajs.vercel.app/work/uring-policy/">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://gopalkrishnajs.vercel.app/work/uring-policy/">
+    <meta property="og:title" content="uring-policy, least-privilege io_uring for Linux | Gopalkrishna JS">
+    <meta property="og:description" content="A sandbox for io_uring that lets each Linux program keep the few kernel operations it uses and refuses the rest. 93.8 to 98.5% of 65 operations refused across 6 applications.">
+    <meta property="og:image" content="https://gopalkrishnajs.vercel.app/og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A royal blue cutting mat covered in stickers. The biggest says Gopalkrishna JS.">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+    <link rel="icon" href="/favicon.png?v=3" type="image/png" sizes="256x256">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+    <link rel="stylesheet" href="/src/work/work.css">
+</head>
+
+<body>
+    <a class="skip" href="#story">Skip to the story</a>
+    <header class="top">
+        <a href="/"><svg class="arrow" viewBox="0 0 20 14" aria-hidden="true"><path d="M19 7H2M8 1 2 7l6 6"/></svg><span>the board</span></a>
+        <a class="top__name" href="/">Gopalkrishna JS</a>
+        <a href="mailto:gopalkrishnajs@proton.me">email me</a>
+    </header>
+
+    <main>
+        <section class="opener">
+            <h1 class="sticker sticker--uring"><img src="/src/img/still/uring.webp" width="1000" height="1000" alt="uring-policy" fetchpriority="high"></h1>
+            <figure class="plate">
+                <p class="key"><span class="key__open">allowed</span><span class="key__shut">refused by the kernel</span></p>
+                <ul class="ops">
+                <li><b>fio</b><svg viewBox="0 0 647 22" aria-hidden="true"><path class="shut" d="M0 0h7v22h-7zM10 0h7v22h-7zM20 0h7v22h-7zM30 0h7v22h-7zM40 0h7v22h-7zM50 0h7v22h-7zM60 0h7v22h-7zM70 0h7v22h-7zM80 0h7v22h-7zM90 0h7v22h-7zM100 0h7v22h-7zM110 0h7v22h-7zM120 0h7v22h-7zM130 0h7v22h-7zM140 0h7v22h-7zM150 0h7v22h-7zM160 0h7v22h-7zM170 0h7v22h-7zM180 0h7v22h-7zM190 0h7v22h-7zM200 0h7v22h-7zM210 0h7v22h-7zM240 0h7v22h-7zM250 0h7v22h-7zM260 0h7v22h-7zM270 0h7v22h-7zM280 0h7v22h-7zM290 0h7v22h-7zM300 0h7v22h-7zM310 0h7v22h-7zM320 0h7v22h-7zM330 0h7v22h-7zM340 0h7v22h-7zM350 0h7v22h-7zM360 0h7v22h-7zM370 0h7v22h-7zM380 0h7v22h-7zM390 0h7v22h-7zM400 0h7v22h-7zM410 0h7v22h-7zM420 0h7v22h-7zM430 0h7v22h-7zM440 0h7v22h-7zM450 0h7v22h-7zM460 0h7v22h-7zM470 0h7v22h-7zM480 0h7v22h-7zM490 0h7v22h-7zM500 0h7v22h-7zM510 0h7v22h-7zM520 0h7v22h-7zM530 0h7v22h-7zM540 0h7v22h-7zM550 0h7v22h-7zM560 0h7v22h-7zM570 0h7v22h-7zM580 0h7v22h-7zM590 0h7v22h-7zM600 0h7v22h-7zM610 0h7v22h-7zM620 0h7v22h-7zM630 0h7v22h-7zM640 0h7v22h-7z"/><path class="open" d="M220 0h7v22h-7zM230 0h7v22h-7z"/></svg><span>63 refused <i>96.9%</i></span></li>
+                <li><b>PostgreSQL</b><svg viewBox="0 0 647 22" aria-hidden="true"><path class="shut" d="M0 0h7v22h-7zM20 0h7v22h-7zM30 0h7v22h-7zM40 0h7v22h-7zM50 0h7v22h-7zM60 0h7v22h-7zM70 0h7v22h-7zM80 0h7v22h-7zM90 0h7v22h-7zM100 0h7v22h-7zM110 0h7v22h-7zM120 0h7v22h-7zM130 0h7v22h-7zM140 0h7v22h-7zM150 0h7v22h-7zM160 0h7v22h-7zM170 0h7v22h-7zM180 0h7v22h-7zM190 0h7v22h-7zM200 0h7v22h-7zM210 0h7v22h-7zM230 0h7v22h-7zM240 0h7v22h-7zM250 0h7v22h-7zM260 0h7v22h-7zM270 0h7v22h-7zM280 0h7v22h-7zM290 0h7v22h-7zM300 0h7v22h-7zM310 0h7v22h-7zM320 0h7v22h-7zM330 0h7v22h-7zM340 0h7v22h-7zM350 0h7v22h-7zM360 0h7v22h-7zM370 0h7v22h-7zM380 0h7v22h-7zM390 0h7v22h-7zM400 0h7v22h-7zM410 0h7v22h-7zM420 0h7v22h-7zM430 0h7v22h-7zM440 0h7v22h-7zM450 0h7v22h-7zM460 0h7v22h-7zM470 0h7v22h-7zM480 0h7v22h-7zM490 0h7v22h-7zM500 0h7v22h-7zM510 0h7v22h-7zM520 0h7v22h-7zM530 0h7v22h-7zM540 0h7v22h-7zM550 0h7v22h-7zM560 0h7v22h-7zM570 0h7v22h-7zM580 0h7v22h-7zM590 0h7v22h-7zM600 0h7v22h-7zM610 0h7v22h-7zM620 0h7v22h-7zM630 0h7v22h-7zM640 0h7v22h-7z"/><path class="open" d="M10 0h7v22h-7zM220 0h7v22h-7z"/></svg><span>63 refused <i>96.9%</i></span></li>
+                <li><b>plocate</b><svg viewBox="0 0 647 22" aria-hidden="true"><path class="shut" d="M0 0h7v22h-7zM20 0h7v22h-7zM30 0h7v22h-7zM40 0h7v22h-7zM50 0h7v22h-7zM60 0h7v22h-7zM70 0h7v22h-7zM80 0h7v22h-7zM90 0h7v22h-7zM100 0h7v22h-7zM110 0h7v22h-7zM120 0h7v22h-7zM130 0h7v22h-7zM140 0h7v22h-7zM150 0h7v22h-7zM160 0h7v22h-7zM170 0h7v22h-7zM180 0h7v22h-7zM190 0h7v22h-7zM200 0h7v22h-7zM210 0h7v22h-7zM220 0h7v22h-7zM230 0h7v22h-7zM240 0h7v22h-7zM250 0h7v22h-7zM260 0h7v22h-7zM270 0h7v22h-7zM280 0h7v22h-7zM290 0h7v22h-7zM300 0h7v22h-7zM310 0h7v22h-7zM320 0h7v22h-7zM330 0h7v22h-7zM340 0h7v22h-7zM350 0h7v22h-7zM360 0h7v22h-7zM370 0h7v22h-7zM380 0h7v22h-7zM390 0h7v22h-7zM400 0h7v22h-7zM410 0h7v22h-7zM420 0h7v22h-7zM430 0h7v22h-7zM440 0h7v22h-7zM450 0h7v22h-7zM460 0h7v22h-7zM470 0h7v22h-7zM480 0h7v22h-7zM490 0h7v22h-7zM500 0h7v22h-7zM510 0h7v22h-7zM520 0h7v22h-7zM530 0h7v22h-7zM540 0h7v22h-7zM550 0h7v22h-7zM560 0h7v22h-7zM570 0h7v22h-7zM580 0h7v22h-7zM590 0h7v22h-7zM600 0h7v22h-7zM610 0h7v22h-7zM620 0h7v22h-7zM630 0h7v22h-7zM640 0h7v22h-7z"/><path class="open" d="M10 0h7v22h-7z"/></svg><span>64 refused <i>98.5%</i></span></li>
+                <li><b>tokio-echo</b><svg viewBox="0 0 647 22" aria-hidden="true"><path class="shut" d="M0 0h7v22h-7zM10 0h7v22h-7zM20 0h7v22h-7zM30 0h7v22h-7zM40 0h7v22h-7zM50 0h7v22h-7zM60 0h7v22h-7zM70 0h7v22h-7zM80 0h7v22h-7zM90 0h7v22h-7zM100 0h7v22h-7zM110 0h7v22h-7zM120 0h7v22h-7zM140 0h7v22h-7zM150 0h7v22h-7zM160 0h7v22h-7zM170 0h7v22h-7zM180 0h7v22h-7zM190 0h7v22h-7zM200 0h7v22h-7zM210 0h7v22h-7zM240 0h7v22h-7zM250 0h7v22h-7zM260 0h7v22h-7zM270 0h7v22h-7zM280 0h7v22h-7zM290 0h7v22h-7zM300 0h7v22h-7zM310 0h7v22h-7zM320 0h7v22h-7zM330 0h7v22h-7zM340 0h7v22h-7zM350 0h7v22h-7zM360 0h7v22h-7zM370 0h7v22h-7zM380 0h7v22h-7zM390 0h7v22h-7zM400 0h7v22h-7zM410 0h7v22h-7zM420 0h7v22h-7zM430 0h7v22h-7zM440 0h7v22h-7zM450 0h7v22h-7zM460 0h7v22h-7zM470 0h7v22h-7zM480 0h7v22h-7zM490 0h7v22h-7zM500 0h7v22h-7zM510 0h7v22h-7zM520 0h7v22h-7zM530 0h7v22h-7zM540 0h7v22h-7zM550 0h7v22h-7zM560 0h7v22h-7zM570 0h7v22h-7zM580 0h7v22h-7zM590 0h7v22h-7zM600 0h7v22h-7zM610 0h7v22h-7zM620 0h7v22h-7zM630 0h7v22h-7zM640 0h7v22h-7z"/><path class="open" d="M130 0h7v22h-7zM220 0h7v22h-7zM230 0h7v22h-7z"/></svg><span>62 refused <i>95.4%</i></span></li>
+                <li><b>echo_server</b><svg viewBox="0 0 647 22" aria-hidden="true"><path class="shut" d="M0 0h7v22h-7zM10 0h7v22h-7zM20 0h7v22h-7zM30 0h7v22h-7zM40 0h7v22h-7zM50 0h7v22h-7zM60 0h7v22h-7zM70 0h7v22h-7zM80 0h7v22h-7zM90 0h7v22h-7zM100 0h7v22h-7zM110 0h7v22h-7zM120 0h7v22h-7zM140 0h7v22h-7zM150 0h7v22h-7zM160 0h7v22h-7zM170 0h7v22h-7zM180 0h7v22h-7zM190 0h7v22h-7zM200 0h7v22h-7zM210 0h7v22h-7zM220 0h7v22h-7zM230 0h7v22h-7zM240 0h7v22h-7zM250 0h7v22h-7zM280 0h7v22h-7zM290 0h7v22h-7zM300 0h7v22h-7zM310 0h7v22h-7zM320 0h7v22h-7zM330 0h7v22h-7zM340 0h7v22h-7zM350 0h7v22h-7zM360 0h7v22h-7zM370 0h7v22h-7zM380 0h7v22h-7zM390 0h7v22h-7zM400 0h7v22h-7zM410 0h7v22h-7zM420 0h7v22h-7zM430 0h7v22h-7zM440 0h7v22h-7zM450 0h7v22h-7zM460 0h7v22h-7zM470 0h7v22h-7zM480 0h7v22h-7zM490 0h7v22h-7zM500 0h7v22h-7zM510 0h7v22h-7zM520 0h7v22h-7zM530 0h7v22h-7zM540 0h7v22h-7zM550 0h7v22h-7zM560 0h7v22h-7zM570 0h7v22h-7zM580 0h7v22h-7zM590 0h7v22h-7zM600 0h7v22h-7zM610 0h7v22h-7zM620 0h7v22h-7zM630 0h7v22h-7zM640 0h7v22h-7z"/><path class="open" d="M130 0h7v22h-7zM260 0h7v22h-7zM270 0h7v22h-7z"/></svg><span>62 refused <i>95.4%</i></span></li>
+                <li><b>ucp</b><svg viewBox="0 0 647 22" aria-hidden="true"><path class="shut" d="M0 0h7v22h-7zM10 0h7v22h-7zM20 0h7v22h-7zM40 0h7v22h-7zM50 0h7v22h-7zM60 0h7v22h-7zM70 0h7v22h-7zM80 0h7v22h-7zM90 0h7v22h-7zM100 0h7v22h-7zM110 0h7v22h-7zM120 0h7v22h-7zM130 0h7v22h-7zM140 0h7v22h-7zM150 0h7v22h-7zM160 0h7v22h-7zM170 0h7v22h-7zM190 0h7v22h-7zM200 0h7v22h-7zM210 0h7v22h-7zM240 0h7v22h-7zM250 0h7v22h-7zM260 0h7v22h-7zM270 0h7v22h-7zM280 0h7v22h-7zM290 0h7v22h-7zM300 0h7v22h-7zM310 0h7v22h-7zM320 0h7v22h-7zM330 0h7v22h-7zM340 0h7v22h-7zM350 0h7v22h-7zM360 0h7v22h-7zM370 0h7v22h-7zM380 0h7v22h-7zM390 0h7v22h-7zM400 0h7v22h-7zM410 0h7v22h-7zM420 0h7v22h-7zM430 0h7v22h-7zM440 0h7v22h-7zM450 0h7v22h-7zM460 0h7v22h-7zM470 0h7v22h-7zM480 0h7v22h-7zM490 0h7v22h-7zM500 0h7v22h-7zM510 0h7v22h-7zM520 0h7v22h-7zM530 0h7v22h-7zM540 0h7v22h-7zM550 0h7v22h-7zM560 0h7v22h-7zM570 0h7v22h-7zM580 0h7v22h-7zM590 0h7v22h-7zM600 0h7v22h-7zM610 0h7v22h-7zM620 0h7v22h-7zM630 0h7v22h-7zM640 0h7v22h-7z"/><path class="open" d="M30 0h7v22h-7zM180 0h7v22h-7zM220 0h7v22h-7zM230 0h7v22h-7z"/></svg><span>61 refused <i>93.8%</i></span></li>
+                </ul>
+                <figcaption>Each bar is one of the 65 io_uring operations. Six applications, each with its own policy. <a href="/proof/uring-surface.webp">See the original chart</a></figcaption>
+            </figure>
+        </section>
+
+        <section class="lead" id="story">
+            <h2>Each app keeps the few kernel operations it uses. The rest are refused.</h2>
+            <p class="number"><b>93.8–98.5%</b> of 65 io_uring operations refused, across 6 applications</p>
+            <div class="lead__text">
+                <p>io_uring is a fast way for Linux programs to ask the kernel for work. seccomp, the usual filter, can’t see those requests. So many systems just switch it off.</p>
+                <p>uring-policy restricts it one application at a time instead. An eBPF tracer watches the app. A Rust command line turns what it saw into a short allowlist you can review. A C launcher starts the app so the kernel refuses everything else. The launcher fails closed.</p>
+            </div>
+            <dl class="facts">
+                <div><dt>39 of 39</dt><dd>kernel enforcement tests pass</dd></div>
+                <div><dt>15 of 21</dt><dd>application compatibility tests pass. The failures were traced to unprofiled features, timing-dependent flags and privilege restrictions</dd></div>
+                <div><dt>About 1%</dt><dd>read throughput stays within this of baseline</dd></div>
+            </dl>
+        </section>
+
+        <section class="part part--tint" aria-labelledby="h-hang">
+            <div class="part__text">
+                <h2 id="h-hang">The hang</h2>
+                <p>plocate, a file search tool, hung when it ran under a policy. It just sat there, waiting.</p>
+                <p>Programs hand io_uring their requests in batches. The kernel stops reading a batch at the first request it refuses. Anything after that is never looked at, so no answer is ever sent.</p>
+                <p>plocate was waiting for one of those answers.</p>
+            </div>
+            <figure class="hang">
+                <ol>
+                    <li class="ok"><b>Request 1</b><span>read by the kernel</span><em>answered</em></li>
+                    <li class="no"><b>Request 2</b><span>refused, reading stops here</span><em>refused</em></li>
+                    <li class="lost"><b>Request 3</b><span>never read</span><em>no answer</em></li>
+                    <li class="lost"><b>Request 4</b><span>never read</span><em>no answer</em></li>
+                </ol>
+                <p class="hang__app">The program waits for all four answers. Two will never come.</p>
+                <figcaption>A simplified batch of four, to show the idea. Not a recording of plocate.</figcaption>
+            </figure>
+        </section>
+
+        <section class="part" aria-labelledby="h-runs">
+            <div class="part__text">
+                <h2 id="h-runs">From real runs</h2>
+                <p>First it watches. This file copier, ucp, needed four operations.</p>
+                <p>Then it enforces. A different program, started under ucp’s policy, is stopped by the kernel.</p>
+                <p>Both ran on Linux 7.3.9 in a virtual machine.</p>
+            </div>
+            <div class="terms">
+                <figure>
+                    <div class="term">
+                        <p class="term__cmd">$ sudo $(command -v uring-policy) profile <span class="nb">-o ucp.json</span> <span class="nb">-- $(command -v ucp)</span> in out</p>
+                        <p>1 ring(s) created, 4 opcode(s) used</p>
+                        <table>
+                            <tr><th scope="row">READ</th><td>160</td><td aria-hidden="true"><i style="width:100%"></i></td></tr>
+                            <tr><th scope="row">WRITE</th><td>160</td><td aria-hidden="true"><i style="width:100%"></i></td></tr>
+                            <tr><th scope="row">OPENAT</th><td>2</td><td aria-hidden="true"><i style="width:2.5%"></i></td></tr>
+                            <tr><th scope="row">FSYNC</th><td>1</td><td aria-hidden="true"><i style="width:2.5%"></i></td></tr>
+                        </table>
+                    </div>
+                    <figcaption>Profiling ucp. <a href="/proof/uring-profile.webp">See the original terminal</a></figcaption>
+                </figure>
+                <figure>
+                    <div class="term">
+                        <p class="term__cmd">$ timeout 5 uring-policy run <span class="nb">-p ucp.toml</span> <span class="nb">-- echo_server 7777</span></p>
+                        <p>echo_server: listening on 127.0.0.1:7777</p>
+                        <p>echo_server: accept: <strong>Permission denied</strong></p>
+                    </div>
+                    <figcaption>echo_server under ucp’s policy. <a href="/proof/uring-blocked.webp">See the original terminal</a></figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="part" aria-labelledby="h-once">
+            <div class="part__text">
+                <h2 id="h-once">Watching once is not enough</h2>
+                <p>I studied 516 profiling runs from 6 applications, with the evaluation rules fixed in advance.</p>
+                <p>PostgreSQL used one flag in only 7 of 30 identical runs. A policy written from one run could easily miss it.</p>
+            </div>
+            <figure class="runs">
+                <svg viewBox="0 0 296 22" role="img" aria-label="30 bars, one per run. 7 are marked."><rect x="0" y="7" width="6" height="9" rx="1"/><rect x="10" y="7" width="6" height="9" rx="1"/><rect x="20" y="0" width="6" height="22" rx="1" class="on"/><rect x="30" y="7" width="6" height="9" rx="1"/><rect x="40" y="7" width="6" height="9" rx="1"/><rect x="50" y="7" width="6" height="9" rx="1"/><rect x="60" y="7" width="6" height="9" rx="1"/><rect x="70" y="0" width="6" height="22" rx="1" class="on"/><rect x="80" y="0" width="6" height="22" rx="1" class="on"/><rect x="90" y="7" width="6" height="9" rx="1"/><rect x="100" y="7" width="6" height="9" rx="1"/><rect x="110" y="7" width="6" height="9" rx="1"/><rect x="120" y="7" width="6" height="9" rx="1"/><rect x="130" y="7" width="6" height="9" rx="1"/><rect x="140" y="7" width="6" height="9" rx="1"/><rect x="150" y="0" width="6" height="22" rx="1" class="on"/><rect x="160" y="7" width="6" height="9" rx="1"/><rect x="170" y="7" width="6" height="9" rx="1"/><rect x="180" y="7" width="6" height="9" rx="1"/><rect x="190" y="0" width="6" height="22" rx="1" class="on"/><rect x="200" y="7" width="6" height="9" rx="1"/><rect x="210" y="7" width="6" height="9" rx="1"/><rect x="220" y="7" width="6" height="9" rx="1"/><rect x="230" y="7" width="6" height="9" rx="1"/><rect x="240" y="0" width="6" height="22" rx="1" class="on"/><rect x="250" y="7" width="6" height="9" rx="1"/><rect x="260" y="7" width="6" height="9" rx="1"/><rect x="270" y="7" width="6" height="9" rx="1"/><rect x="280" y="0" width="6" height="22" rx="1" class="on"/><rect x="290" y="7" width="6" height="9" rx="1"/></svg>
+                <figcaption>30 identical PostgreSQL runs. The 7 tall bars used the flag.</figcaption>
+            </figure>
+        </section>
+
+        <section class="end" aria-labelledby="h-status">
+            <h2 id="h-status">Where it stands</h2>
+            <div>
+                <p>A research prototype, tested in a virtual machine. It is my master’s major project, December 2026 to present.</p>
+                <p>Rust, C, eBPF, libbpf, Python.</p>
+                <p><strong>Repo opening soon.</strong></p>
+            </div>
+        </section>
+    </main>
+
+    <nav class="next" aria-label="Next project">
+        <a href="/work/yld-analysis/">
+            <span class="sticker sticker--yld"><img src="/src/img/still/yld.webp" width="1000" height="1000" alt="" loading="lazy"></span>
+            <span class="next__text"><span>Next project</span><strong>yld-analysis</strong><span>Crop disease risk from satellites</span></span>
+        </a>
+    </nav>
+</body>
+
+</html>

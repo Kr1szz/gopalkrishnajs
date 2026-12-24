@@ -30,6 +30,16 @@ type Prog = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
 
 export const nextFrame = () => new Promise<void>(r => { requestAnimationFrame(() => r()); setTimeout(r, 60); });
 
+/** What is printed on the cutting mat: the ruler's numbers in 64 px cells, then the paper size. */
+function matPrint() {
+    const k = document.createElement('canvas'), c = k.getContext('2d')!; k.width = k.height = 512;
+    c.fillRect(0, 0, 512, 512); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '600 42px Helvetica, Arial, sans-serif'; for (let i = 0; i <= 40; i++) c.fillText(String(i), i % 8 * 64 + 32, (i >> 3) * 64 + 34, 60);
+    c.textAlign = 'left'; c.font = '800 66px Helvetica, Arial, sans-serif'; c.fillText('A3', 4, 419, 120);
+    c.font = '600 38px Helvetica, Arial, sans-serif'; c.fillText('420 × 297 mm', 4, 475, 500);
+    return k;
+}
+
 export class Renderer {
     readonly gl: WebGL2RenderingContext;
     private lid!: Prog;
@@ -38,8 +48,10 @@ export class Renderer {
     private mesh = 0;
     private vao: WebGLVertexArrayObject | null = null;
     private none: WebGLVertexArrayObject | null = null;
-    /** centre x and half width of the lid, and its top edge */
-    bounds: [number, number, number] = [7.4, 17.6, 6.9];
+    /** top left corner of the cutting mat */
+    mat: [number, number] = [-11.85, 8.6];
+    /** half its width and depth: 42 cm wide, and as long as the page needs once the opening is over */
+    size: [number, number] = [21, 500];
 
     constructor(readonly canvas: HTMLCanvasElement, opts: { antialias: boolean; alpha?: boolean; keep?: boolean }) {
         // software rendering would take seconds a frame, so such machines get the still page instead
@@ -72,7 +84,7 @@ export class Renderer {
         await nextFrame();
         this.maps = [this.map(hair)]; await nextFrame();
         this.maps.push(this.map(scratch)); await nextFrame();
-        this.maps.push(this.noise());
+        this.maps.push(this.noise(), this.map(matPrint()));
 
         const vb: number[] = [], ib: number[] = [];
         for (let j = 0; j <= GRID; j++) for (let i = 0; i <= GRID; i++) vb.push(i / GRID * 2 - 1, j / GRID * 2 - 1);
@@ -93,7 +105,7 @@ export class Renderer {
     }
 
     /** One-channel texture from a greyscale image: a quarter of the memory. */
-    private map(src: ImageBitmap) {
+    private map(src: ImageBitmap | HTMLCanvasElement) {
         const gl = this.gl, t = gl.createTexture();
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, src);
@@ -151,7 +163,7 @@ export class Renderer {
         gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
         if (bare) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } else {
             const u = this.lid.u; gl.useProgram(this.lid.p); common(u);
-            gl.uniform3fv(u.uLid, LID); gl.uniform3fv(u.uLidX, this.bounds); gl.uniform4fv(u.uCalm, calm); gl.uniform1f(u.uSoft, soft);
+            gl.uniform3fv(u.uLid, LID); gl.uniform2fv(u.uMat, this.mat); gl.uniform2fv(u.uSize, this.size); gl.uniform1i(u.uPrn, 4); gl.uniform4fv(u.uCalm, calm); gl.uniform1f(u.uSoft, soft);
             gl.bindVertexArray(this.none); gl.drawArrays(gl.TRIANGLES, 0, 3);
         }
         const u = this.stk.u; gl.useProgram(this.stk.p); common(u); gl.uniform1i(u.uT, 0);
